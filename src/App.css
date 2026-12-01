@@ -1,0 +1,1620 @@
+/* ========================================
+   ADMIN PANEL - KIOSCO LUCILA
+   Estilos específicos del sistema
+======================================== */
+
+/* ========================================
+   1. ESTRUCTURA PRINCIPAL
+======================================== */
+
+.admin-layout {
+  --current-sidebar-width: var(--sidebar-width);
+
+  min-height: 100vh;
+  width: 100%;
+}
+
+.admin-layout-collapsed {
+  --current-sidebar-width: var(--sidebar-collapsed-width);
+}
+
+.admin-main {
+  display: flex;
+  flex-direction: column;
+
+  min-height: 100vh;
+  min-width: 0;
+
+  margin-left: var(--current-sidebar-width);
+
+  transition: margin-left var(--transition);
+}
+
+.admin-content {
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 30px;
+}
+
+.admin-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  padding: 18px 30px;
+
+  border-top: 1px solid var(--border);
+
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* ========================================
+   2. MENÚ LATERAL
+======================================== */
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+
+  z-index: 100;
+
+  display: flex;
+  flex-direction: column;
+
+  width: var(--sidebar-width);
+  height: 100dvh;
+
+  background: var(--sidebar-background);
+  color: var(--sidebar-text);
+
+  overflow: hidden;
+
+  transition: width var(--transition), transform var(--transition);
+}
+
+.sidebar-collapsed {
+  width: var(--sidebar-collapsed-width);
+}
+
+/* ========================================
+   3. IDENTIDAD DEL MENÚ
+======================================== */
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-shrink: 0;
+
+  min-height: 84px;
+  padding: 18px 16px;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-brand-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  min-width: 0;
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  flex-shrink: 0;
+
+  background: #2563eb;
+  color: #ffffff;
+
+  border-radius: 12px;
+}
+
+.sidebar-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  white-space: nowrap;
+}
+
+.sidebar-brand-name {
+  font-size: 16px;
+  font-weight: 700;
+
+  color: #ffffff;
+}
+
+.sidebar-brand-subtitle {
+  font-size: 11px;
+
+  color: var(--sidebar-muted);
+}
+
+.sidebar-mobile-close {
+  display: none;
+}
+
+/* ========================================
+   4. BOTÓN CONTRAER MENÚ
+======================================== */
+
+.sidebar-toggle-container {
+  padding: 14px 12px 5px;
+}
+
+.sidebar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  width: 100%;
+  min-height: 42px;
+
+  padding: 10px;
+
+  background: var(--sidebar-hover);
+  color: var(--sidebar-text);
+
+  border: 1px solid rgba(255, 255, 255, 0.06);
+
+  border-radius: 8px;
+
+  font-size: 12px;
+}
+
+.sidebar-toggle:hover {
+  background: #334155;
+}
+
+.sidebar-toggle svg {
+  flex-shrink: 0;
+}
+
+/* ========================================
+   5. NAVEGACIÓN DEL MENÚ
+======================================== */
+
+.sidebar-navigation {
+  flex: 1;
+
+  min-height: 0;
+
+  padding: 8px 12px 20px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  scrollbar-width: thin;
+  scrollbar-color: #334155 transparent;
+}
+
+.sidebar-navigation::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar-navigation::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+.sidebar-group {
+  margin-top: 20px;
+}
+
+.sidebar-group-title {
+  padding: 0 10px;
+  margin-bottom: 9px;
+
+  color: var(--sidebar-muted);
+
+  font-size: 10px;
+  font-weight: 700;
+
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sidebar-group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 44px;
+
+  padding: 10px 12px;
+
+  border-radius: 8px;
+
+  color: var(--sidebar-text);
+
+  font-size: 13px;
+  font-weight: 500;
+
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.sidebar-link:hover {
+  background: var(--sidebar-hover);
+  color: #ffffff;
+}
+
+.sidebar-link-active,
+.sidebar-link-active:hover {
+  background: var(--sidebar-active);
+  color: #ffffff;
+
+  font-weight: 600;
+}
+
+.sidebar-link-icon {
+  flex-shrink: 0;
+}
+
+.sidebar-link-text {
+  white-space: nowrap;
+}
+
+/* ========================================
+   6. PARTE INFERIOR DEL MENÚ
+======================================== */
+
+.sidebar-footer {
+  flex-shrink: 0;
+
+  padding: 14px 12px;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-logout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 44px;
+
+  padding: 10px 12px;
+
+  color: #f87171;
+
+  border-radius: 8px;
+
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sidebar-logout:hover {
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.sidebar-logout svg {
+  flex-shrink: 0;
+}
+
+.sidebar-version {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+
+  margin-top: 14px;
+  padding: 0 5px;
+
+  color: var(--sidebar-muted);
+
+  font-size: 10px;
+}
+
+/* ========================================
+   7. MENÚ CONTRAÍDO
+======================================== */
+
+.sidebar-collapsed .sidebar-brand {
+  justify-content: center;
+  padding: 18px 10px;
+}
+
+.sidebar-collapsed .sidebar-brand-text,
+.sidebar-collapsed .sidebar-link-text,
+.sidebar-collapsed .sidebar-group-title,
+.sidebar-collapsed .sidebar-version {
+  display: none;
+}
+
+.sidebar-collapsed .sidebar-link,
+.sidebar-collapsed .sidebar-logout {
+  justify-content: center;
+  padding: 12px 0;
+}
+
+.sidebar-collapsed .sidebar-group {
+  padding-top: 12px;
+  margin-top: 12px;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-collapsed .sidebar-group:first-child {
+  border-top: none;
+  margin-top: 0;
+}
+
+/* ========================================
+   8. ENCABEZADO SUPERIOR
+======================================== */
+
+.admin-header {
+  position: sticky;
+  top: 0;
+
+  z-index: 50;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  min-height: var(--header-height);
+
+  padding: 10px 30px;
+
+  background: var(--surface);
+
+  border-bottom: 1px solid var(--border);
+
+  box-shadow: var(--shadow-sm);
+}
+
+.header-left,
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.header-left {
+  min-width: 0;
+}
+
+.header-menu-button {
+  display: none;
+  flex-shrink: 0;
+}
+
+.header-page-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  min-width: 0;
+}
+
+.header-page-title {
+  font-size: 17px;
+  font-weight: 700;
+
+  color: var(--text-primary);
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header-page-subtitle {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.header-datetime {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.header-date,
+.header-time {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  color: var(--text-secondary);
+
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.header-time {
+  color: var(--text-muted);
+}
+
+.header-divider {
+  width: 1px;
+  height: 32px;
+
+  background: var(--border);
+}
+
+.header-theme-button {
+  flex-shrink: 0;
+
+  background: var(--surface-secondary);
+
+  border: 1px solid var(--border);
+}
+
+/* ========================================
+   9. PERFIL DEL USUARIO
+======================================== */
+
+.header-user {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.header-user-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 42px;
+  height: 42px;
+
+  border-radius: 50%;
+
+  background: #2563eb;
+  color: #ffffff;
+
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.header-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.header-user-name {
+  font-size: 13px;
+  font-weight: 600;
+
+  color: var(--text-primary);
+}
+
+.header-user-role {
+  font-size: 11px;
+
+  color: var(--text-muted);
+}
+
+/* ========================================
+   10. ENCABEZADOS DE PÁGINAS
+======================================== */
+
+.page-heading {
+  margin-bottom: 26px;
+}
+
+.page-heading h1 {
+  margin-bottom: 7px;
+}
+
+.page-heading p {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.page-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  margin-bottom: 20px;
+
+  font-size: 13px;
+
+  color: var(--text-muted);
+}
+
+.page-breadcrumb a:hover {
+  color: var(--primary);
+}
+
+.section-heading {
+  margin-bottom: 18px;
+}
+
+.section-heading h2 {
+  margin-bottom: 5px;
+}
+
+.section-heading p {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ========================================
+   11. PANTALLA DE INICIO
+======================================== */
+
+.dashboard-page,
+.placeholder-page {
+  width: 100%;
+  max-width: 1400px;
+
+  margin: 0 auto;
+}
+
+.price-lookup-card {
+  padding: 30px;
+
+  margin-bottom: 32px;
+}
+
+.lookup-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  margin-bottom: 26px;
+}
+
+.lookup-heading-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 64px;
+  height: 64px;
+
+  flex-shrink: 0;
+
+  border-radius: 14px;
+
+  background: var(--primary-light);
+  color: var(--info);
+}
+
+.lookup-heading h2 {
+  margin-bottom: 6px;
+
+  font-size: 23px;
+}
+
+.lookup-heading p {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* ========================================
+   12. MÉTODOS DE BÚSQUEDA
+======================================== */
+
+.search-methods {
+  display: grid;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: 14px;
+
+  margin-bottom: 26px;
+}
+
+.search-method {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+
+  min-height: 90px;
+
+  padding: 16px 10px;
+
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+
+  border: 1px solid var(--border);
+
+  border-radius: var(--radius-md);
+
+  font-size: 13px;
+  font-weight: 600;
+
+  text-align: center;
+}
+
+.search-method svg {
+  color: var(--info);
+}
+
+.search-method:hover {
+  background: var(--primary-light);
+  border-color: var(--primary);
+}
+
+.search-method-active,
+.search-method-active:hover {
+  background: var(--primary);
+  color: #ffffff;
+
+  border-color: var(--primary);
+
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+}
+
+.search-method-active svg {
+  color: #ffffff;
+}
+
+/* ========================================
+   13. FORMULARIO DE BÚSQUEDA
+======================================== */
+
+.lookup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lookup-input-wrapper {
+  position: relative;
+}
+
+.lookup-input-wrapper input {
+  min-height: 56px;
+
+  padding-right: 48px;
+
+  font-size: 16px;
+}
+
+.lookup-clear-button {
+  position: absolute;
+
+  top: 50%;
+  right: 8px;
+
+  transform: translateY(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+
+  border-radius: 7px;
+
+  color: var(--text-muted);
+}
+
+.lookup-clear-button:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.lookup-form .btn {
+  min-height: 52px;
+
+  font-size: 15px;
+}
+
+.lookup-help {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+
+  margin-top: 17px;
+
+  color: var(--text-muted);
+
+  font-size: 12px;
+}
+
+.lookup-help svg {
+  flex-shrink: 0;
+}
+
+/* ========================================
+   14. ESCÁNER CON CÁMARA
+======================================== */
+
+.camera-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.camera-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 15px;
+
+  min-height: 240px;
+
+  padding: 30px 20px;
+
+  background: var(--surface-secondary);
+
+  border: 2px dashed var(--border-strong);
+
+  border-radius: var(--radius-lg);
+
+  text-align: center;
+}
+
+.camera-placeholder > svg {
+  color: var(--info);
+}
+
+.camera-placeholder p {
+  max-width: 360px;
+
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.camera-container {
+  position: relative;
+
+  width: 100%;
+  max-width: 650px;
+
+  min-height: 220px;
+
+  margin: 0 auto;
+
+  background: #020617;
+
+  border-radius: var(--radius-lg);
+
+  overflow: hidden;
+}
+
+.scanner-video {
+  display: block;
+
+  width: 100%;
+  height: 340px;
+
+  object-fit: cover;
+}
+
+.scanner-frame {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  transform: translate(-50%, -50%);
+
+  width: 76%;
+  height: 42%;
+
+  border: 3px solid #60a5fa;
+
+  border-radius: 12px;
+
+  box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35);
+
+  pointer-events: none;
+}
+
+.scanner-frame::after {
+  content: '';
+
+  position: absolute;
+
+  top: 50%;
+  left: 8%;
+  right: 8%;
+
+  height: 2px;
+
+  background: #ef4444;
+
+  box-shadow: 0 0 8px #ef4444;
+}
+
+.camera-close-button {
+  position: absolute;
+
+  top: 12px;
+  right: 12px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 42px;
+  height: 42px;
+
+  border-radius: 50%;
+
+  background: rgba(0, 0, 0, 0.7);
+  color: #ffffff;
+}
+
+.camera-close-button:hover {
+  background: #dc2626;
+}
+
+/* ========================================
+   15. RESULTADOS DE BÚSQUEDA
+======================================== */
+
+.lookup-results {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  margin-top: 25px;
+  padding-top: 25px;
+
+  border-top: 1px solid var(--border);
+}
+
+.lookup-empty {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 13px;
+
+  padding: 25px 15px;
+
+  text-align: center;
+}
+
+.lookup-empty > svg {
+  color: var(--text-muted);
+}
+
+.lookup-empty p {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.lookup-product {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+
+  padding: 22px;
+
+  background: var(--surface-secondary);
+
+  border: 1px solid var(--border);
+
+  border-radius: var(--radius-lg);
+}
+
+.lookup-product-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 130px;
+  height: 130px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+
+  background: var(--surface);
+  color: var(--text-muted);
+
+  overflow: hidden;
+}
+
+.lookup-product-image img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+}
+
+.lookup-product-info {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 8px;
+
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+.lookup-product-info h3 {
+  font-size: 19px;
+}
+
+.lookup-product-info p {
+  font-size: 13px;
+}
+
+.lookup-product-barcode {
+  color: var(--text-muted);
+
+  font-size: 12px;
+}
+
+.lookup-product-price {
+  color: var(--info);
+
+  font-size: clamp(24px, 4vw, 38px);
+  font-weight: 800;
+
+  line-height: 1.2;
+}
+
+/* ========================================
+   16. ACCESOS RÁPIDOS
+======================================== */
+
+.quick-actions-section {
+  margin-bottom: 25px;
+}
+
+.quick-actions-grid {
+  display: grid;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: 16px;
+}
+
+.quick-action-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  min-height: 105px;
+
+  padding: 18px;
+
+  background: var(--surface);
+
+  border: 1px solid var(--border);
+
+  border-radius: var(--radius-lg);
+
+  box-shadow: var(--shadow-sm);
+
+  transition: transform var(--transition), border-color var(--transition),
+    box-shadow var(--transition);
+}
+
+.quick-action-card:hover {
+  transform: translateY(-3px);
+
+  border-color: var(--primary);
+
+  box-shadow: var(--shadow-md);
+}
+
+.quick-action-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 48px;
+  height: 48px;
+
+  border-radius: 11px;
+
+  background: var(--primary-light);
+  color: var(--info);
+}
+
+.quick-action-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.quick-action-info h3 {
+  margin-bottom: 5px;
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.quick-action-info p {
+  color: var(--text-muted);
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.quick-action-arrow {
+  flex-shrink: 0;
+
+  color: var(--text-muted);
+}
+
+.quick-action-card:hover .quick-action-arrow {
+  color: var(--info);
+}
+
+/* ========================================
+   17. PÁGINAS PROVISIONALES
+======================================== */
+
+.placeholder-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+
+  min-height: 420px;
+
+  padding: 40px 25px;
+
+  text-align: center;
+}
+
+.placeholder-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 90px;
+  height: 90px;
+
+  border-radius: 22px;
+
+  background: var(--primary-light);
+  color: var(--info);
+}
+
+.placeholder-description {
+  max-width: 430px;
+
+  color: var(--text-muted);
+
+  line-height: 1.8;
+}
+
+.placeholder-card .btn {
+  margin-top: 8px;
+}
+
+/* ========================================
+   18. FONDO DEL MENÚ MÓVIL
+======================================== */
+
+.sidebar-overlay {
+  display: none;
+}
+
+/* ========================================
+   19. COMPUTADORAS MEDIANAS
+======================================== */
+
+@media (max-width: 1350px) {
+  .quick-actions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-content {
+    padding: 24px;
+  }
+
+  .admin-header {
+    padding: 10px 24px;
+  }
+}
+
+/* ========================================
+   20. TABLETS
+======================================== */
+
+@media (max-width: 1024px) {
+  .admin-main {
+    margin-left: 0;
+  }
+
+  .sidebar,
+  .sidebar-collapsed {
+    width: min(var(--sidebar-width), 85vw);
+
+    transform: translateX(-100%);
+
+    visibility: hidden;
+  }
+
+  .sidebar-mobile-open {
+    transform: translateX(0);
+
+    visibility: visible;
+  }
+
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+
+    z-index: 90;
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    background: rgba(2, 6, 23, 0.65);
+
+    backdrop-filter: blur(3px);
+  }
+
+  .sidebar-mobile-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 34px;
+    height: 34px;
+
+    border-radius: 7px;
+
+    color: var(--sidebar-muted);
+  }
+
+  .sidebar-mobile-close:hover {
+    background: var(--sidebar-hover);
+    color: #ffffff;
+  }
+
+  .sidebar-toggle-container {
+    display: none;
+  }
+
+  .sidebar-collapsed .sidebar-brand {
+    justify-content: space-between;
+    padding: 18px 16px;
+  }
+
+  .sidebar-collapsed .sidebar-brand-text {
+    display: flex;
+  }
+
+  .sidebar-collapsed .sidebar-link-text,
+  .sidebar-collapsed .sidebar-group-title {
+    display: block;
+  }
+
+  .sidebar-collapsed .sidebar-version {
+    display: flex;
+  }
+
+  .sidebar-collapsed .sidebar-link,
+  .sidebar-collapsed .sidebar-logout {
+    justify-content: flex-start;
+    padding: 10px 12px;
+  }
+
+  .sidebar-collapsed .sidebar-group {
+    border-top: none;
+
+    padding-top: 0;
+    margin-top: 20px;
+  }
+
+  .header-menu-button {
+    display: inline-flex;
+  }
+
+  .header-left {
+    gap: 10px;
+  }
+
+  .quick-actions-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .quick-action-card {
+    flex-wrap: wrap;
+  }
+
+  .quick-action-arrow {
+    display: none;
+  }
+}
+
+/* ========================================
+   21. CELULARES
+======================================== */
+
+@media (max-width: 768px) {
+  .admin-header {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .header-right {
+    gap: 10px;
+  }
+
+  .header-datetime,
+  .header-divider {
+    display: none;
+  }
+
+  .header-user-info {
+    display: none;
+  }
+
+  .header-user-avatar {
+    width: 38px;
+    height: 38px;
+
+    font-size: 14px;
+  }
+
+  .header-page-title {
+    font-size: 15px;
+  }
+
+  .header-page-subtitle {
+    font-size: 10px;
+  }
+
+  .admin-content {
+    padding: 20px 16px;
+  }
+
+  .page-heading {
+    margin-bottom: 20px;
+  }
+
+  .price-lookup-card {
+    padding: 20px;
+
+    margin-bottom: 25px;
+  }
+
+  .lookup-heading {
+    gap: 12px;
+  }
+
+  .lookup-heading-icon {
+    width: 52px;
+    height: 52px;
+  }
+
+  .lookup-heading h2 {
+    font-size: 20px;
+  }
+
+  .search-methods {
+    gap: 8px;
+  }
+
+  .search-method {
+    min-height: 86px;
+
+    padding: 12px 6px;
+
+    font-size: 11px;
+  }
+
+  .quick-actions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+  }
+
+  .quick-action-card {
+    align-items: flex-start;
+    flex-direction: column;
+
+    gap: 12px;
+
+    min-height: 135px;
+
+    padding: 15px;
+  }
+
+  .lookup-product {
+    gap: 15px;
+
+    padding: 15px;
+  }
+
+  .lookup-product-image {
+    width: 90px;
+    height: 90px;
+  }
+
+  .scanner-video {
+    height: 280px;
+  }
+
+  .admin-footer {
+    align-items: center;
+    flex-direction: column;
+
+    padding: 16px;
+
+    text-align: center;
+  }
+}
+
+/* ========================================
+   22. CELULARES PEQUEÑOS
+======================================== */
+
+@media (max-width: 480px) {
+  .admin-content {
+    padding: 16px 12px;
+  }
+
+  .admin-header {
+    padding: 8px 10px;
+  }
+
+  .header-right {
+    gap: 7px;
+  }
+
+  .header-page-subtitle {
+    display: none;
+  }
+
+  .header-theme-button,
+  .header-menu-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .price-lookup-card {
+    padding: 16px;
+  }
+
+  .lookup-heading {
+    align-items: flex-start;
+  }
+
+  .lookup-heading-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .lookup-heading-icon svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .lookup-heading h2 {
+    font-size: 19px;
+  }
+
+  .lookup-heading p {
+    font-size: 12px;
+  }
+
+  .search-methods {
+    gap: 6px;
+
+    margin-bottom: 20px;
+  }
+
+  .search-method {
+    min-height: 80px;
+
+    font-size: 10px;
+  }
+
+  .search-method svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .quick-action-card {
+    min-height: 130px;
+
+    padding: 12px;
+  }
+
+  .quick-action-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .quick-action-info h3 {
+    font-size: 13px;
+  }
+
+  .lookup-product {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .lookup-product-image {
+    width: 100%;
+    height: 140px;
+  }
+
+  .scanner-video {
+    height: 240px;
+  }
+
+  .placeholder-card {
+    min-height: 350px;
+
+    padding: 30px 16px;
+  }
+}
+
+/* ==========================================
+   BUSCADOR DE PRECIOS - SUPABASE
+========================================== */
+
+.lookup-searching {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 100px;
+  padding: 24px;
+  color: var(--text-secondary);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.lookup-searching svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+
+.lookup-results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.lookup-results-heading h3 {
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.lookup-results-heading > span {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.lookup-product-brand {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.lookup-price-label {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.lookup-product-price {
+  color: var(--primary);
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.lookup-product-price.lookup-price-unknown {
+  color: var(--text-muted);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.lookup-product-info {
+  min-width: 0;
+}
+
+.lookup-product-info h3,
+.lookup-product-info p,
+.lookup-product-barcode {
+  overflow-wrap: anywhere;
+}
+
+.lookup-product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #ffffff;
+}
+
+.lookup-input-wrapper input {
+  min-height: 54px;
+  padding-right: 45px;
+  font-size: 16px;
+}
+
+.lookup-clear-button {
+  min-width: 36px;
+  min-height: 36px;
+}
+
+.lookup-form > .btn {
+  min-height: 50px;
+}
+
+[data-theme='dark'] .lookup-product-price {
+  color: #93c5fd;
+}
+
+[data-theme='dark'] .lookup-product-price.lookup-price-unknown {
+  color: var(--text-muted);
+}
+
+/* CELULARES */
+
+@media (max-width: 480px) {
+  .lookup-results-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .lookup-product-price {
+    font-size: 28px;
+  }
+
+  .lookup-product-price.lookup-price-unknown {
+    font-size: 17px;
+  }
+
+  .lookup-searching {
+    padding: 18px 12px;
+    font-size: 13px;
+  }
+
+  .lookup-form > .btn {
+    min-height: 52px;
+  }
+}
