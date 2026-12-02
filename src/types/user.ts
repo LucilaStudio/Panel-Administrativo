@@ -261,26 +261,20 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
 /* ========================================
    CÓDIGOS DE PERMISOS VISIBLES
 ======================================== */
-
-export const AVAILABLE_PERMISSION_CODES = PERMISSION_GROUPS.flatMap(group =>
-  group.permissions.map(permission => permission.code)
-)
+export const AVAILABLE_PERMISSION_CODES = [
+  ...PERMISSION_GROUPS.flatMap(group =>
+    group.permissions.map(permission => permission.code)
+  ),
+  'sales.view'
+]
 
 /* ========================================
    PERMISOS RECOMENDADOS PARA EMPLEADOS
 ======================================== */
 
 export const DEFAULT_EMPLOYEE_PERMISSIONS: string[] = [
-  'dashboard.view',
-  'prices.lookup',
-  'sales.create',
-  'receipts.view',
-  'receipts.download',
-  'receipts.print',
-  'receipts.share',
-  'products.view'
+  ...AVAILABLE_PERMISSION_CODES
 ]
-
 /* ========================================
    ACCIONES SOBRE USUARIOS
 ======================================== */

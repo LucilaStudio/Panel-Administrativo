@@ -34,14 +34,12 @@ import {
   EMPTY_CREATE_USER_FORM,
   EMPTY_USER_FILTERS,
   DEFAULT_EMPLOYEE_PERMISSIONS,
-  PERMISSION_GROUPS,
   USER_ROLE_LABELS,
   MIN_USER_PASSWORD_LENGTH
 } from '../../types/user'
 
 import {
   getUsers,
-  getUserPermissions,
   createEmployee,
   updateEmployee,
   setEmployeeStatus,
@@ -95,8 +93,7 @@ export default function Users () {
 
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
-  const [loadingPermissions, setLoadingPermissions] = useState(false)
-  const [permissionsError, setPermissionsError] = useState('')
+
   const [showPassword, setShowPassword] = useState(false)
 
   /* ========================================
@@ -149,52 +146,6 @@ export default function Users () {
       active = false
     }
   }, [canView, reloadKey])
-
-  /* ========================================
-     CARGAR PERMISOS PARA EDICIÓN
-  ======================================== */
-
-  useEffect(() => {
-    if (modalMode !== 'edit' || !selectedUser || !canManage) {
-      return
-    }
-
-    let active = true
-
-    async function loadPermissions () {
-      setLoadingPermissions(true)
-      setPermissionsError('')
-
-      try {
-        if (!selectedUser) return
-
-        const permissions = await getUserPermissions(selectedUser.user_id)
-
-        if (active) {
-          setEditForm(previous => ({
-            ...previous,
-            permissions: permissions
-              .filter(permission => permission.is_granted)
-              .map(permission => permission.code)
-          }))
-        }
-      } catch (err) {
-        if (active) {
-          setPermissionsError(getUserError(err))
-        }
-      } finally {
-        if (active) {
-          setLoadingPermissions(false)
-        }
-      }
-    }
-
-    void loadPermissions()
-
-    return () => {
-      active = false
-    }
-  }, [modalMode, selectedUser, canManage])
 
   /* ========================================
      BLOQUEAR SCROLL CON MODAL ABIERTO
@@ -262,12 +213,12 @@ export default function Users () {
 
     setCreateForm({
       ...EMPTY_CREATE_USER_FORM,
-      permissions: [...DEFAULT_EMPLOYEE_PERMISSIONS]
+      permissions: [...DEFAULT_EMPLOYEE_PERMISSIONS],
+      is_active: true
     })
 
     setSelectedUser(null)
     setFormError('')
-    setPermissionsError('')
     setShowPassword(false)
     setSuccess('')
     setModalMode('create')
@@ -284,13 +235,11 @@ export default function Users () {
 
     setEditForm({
       full_name: user.full_name ?? '',
-      permissions: [],
+      permissions: [...DEFAULT_EMPLOYEE_PERMISSIONS],
       is_active: user.is_active
     })
 
     setFormError('')
-    setPermissionsError('')
-    setLoadingPermissions(true)
     setSuccess('')
     setModalMode('edit')
   }
@@ -305,71 +254,13 @@ export default function Users () {
     setModalMode(null)
     setSelectedUser(null)
     setFormError('')
-    setPermissionsError('')
     setShowPassword(false)
 
     setCreateForm({
       ...EMPTY_CREATE_USER_FORM,
-      permissions: []
+      permissions: [...DEFAULT_EMPLOYEE_PERMISSIONS],
+      is_active: true
     })
-  }
-
-  /* ========================================
-     MODIFICAR PERMISOS
-  ======================================== */
-
-  function togglePermission (code: string) {
-    if (saving || loadingPermissions || permissionsError) {
-      return
-    }
-
-    function updatePermissions (current: string[]): string[] {
-      if (current.includes(code)) {
-        return current.filter(item => item !== code)
-      }
-
-      return [...current, code]
-    }
-
-    if (modalMode === 'create') {
-      setCreateForm(previous => ({
-        ...previous,
-        permissions: updatePermissions(previous.permissions)
-      }))
-    }
-
-    if (modalMode === 'edit') {
-      setEditForm(previous => ({
-        ...previous,
-        permissions: updatePermissions(previous.permissions)
-      }))
-    }
-  }
-
-  /* ========================================
-     PERMISOS RECOMENDADOS
-  ======================================== */
-
-  function applyDefaultPermissions () {
-    if (saving || loadingPermissions || permissionsError) {
-      return
-    }
-
-    const permissions = [...DEFAULT_EMPLOYEE_PERMISSIONS]
-
-    if (modalMode === 'create') {
-      setCreateForm(previous => ({
-        ...previous,
-        permissions
-      }))
-    }
-
-    if (modalMode === 'edit') {
-      setEditForm(previous => ({
-        ...previous,
-        permissions
-      }))
-    }
   }
 
   /* ========================================
@@ -379,7 +270,7 @@ export default function Users () {
   async function handleSubmit (event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    if (!canManage || saving || loadingPermissions || permissionsError) {
+    if (!canManage || saving) {
       return
     }
 
@@ -388,21 +279,40 @@ export default function Users () {
     setSuccess('')
 
     try {
-      if (modalMode === 'create') {
-        await createEmployee(createForm)
+      // ======================================
+      // CREAR NUEVO USUARIO
+      // ======================================
 
-        setSuccess('El empleado fue creado correctamente.')
+      if (modalMode === 'create') {
+        await createEmployee({
+          ...createForm,
+          permissions: [...DEFAULT_EMPLOYEE_PERMISSIONS],
+          is_active: true
+        })
+
+        setSuccess('El usuario fue creado y activado correctamente.')
+
+        // ======================================
+        // ACTUALIZAR USUARIO EXISTENTE
+        // ======================================
       } else if (
         modalMode === 'edit' &&
         selectedUser &&
         selectedUser.role === 'employee'
       ) {
-        await updateEmployee(selectedUser.user_id, editForm)
+        await updateEmployee(selectedUser.user_id, {
+          ...editForm,
+          permissions: [...DEFAULT_EMPLOYEE_PERMISSIONS]
+        })
 
-        setSuccess('Los datos del empleado fueron actualizados.')
+        setSuccess('Los datos del usuario fueron actualizados correctamente.')
       } else {
         throw new Error('La operación no es válida.')
       }
+
+      // ======================================
+      // CERRAR Y RESTABLECER FORMULARIO
+      // ======================================
 
       setModalMode(null)
       setSelectedUser(null)
@@ -410,8 +320,13 @@ export default function Users () {
 
       setCreateForm({
         ...EMPTY_CREATE_USER_FORM,
-        permissions: []
+        permissions: [...DEFAULT_EMPLOYEE_PERMISSIONS],
+        is_active: true
       })
+
+      // ======================================
+      // ACTUALIZAR LISTADO
+      // ======================================
 
       refreshUsers()
     } catch (err) {
@@ -476,10 +391,7 @@ export default function Users () {
      VALORES DEL FORMULARIO
   ======================================== */
 
-  const selectedPermissions =
-    modalMode === 'create' ? createForm.permissions : editForm.permissions
-
-  const formDisabled = saving || loadingPermissions || !!permissionsError
+  const formDisabled = saving
 
   /* ========================================
      ACCESO NO AUTORIZADO
@@ -1072,121 +984,52 @@ export default function Users () {
                   </div>
                 </section>
 
-                {/* ESTADO DE LA CUENTA */}
+                {/* ESTADO DE LA CUENTA: SOLO EN EDICIÓN */}
 
-                <section className='users-form-section'>
-                  <h3>Estado de la cuenta</h3>
+                {modalMode === 'edit' && (
+                  <section className='users-form-section'>
+                    <h3>Estado de la cuenta</h3>
 
-                  <label className='users-active-option'>
-                    <input
-                      type='checkbox'
-                      disabled={saving}
-                      checked={
-                        modalMode === 'create'
-                          ? createForm.is_active
-                          : editForm.is_active
-                      }
-                      onChange={event => {
-                        const checked = event.target.checked
-
-                        if (modalMode === 'create') {
-                          setCreateForm(previous => ({
-                            ...previous,
-                            is_active: checked
-                          }))
-                        } else {
+                    <label className='users-active-option'>
+                      <input
+                        type='checkbox'
+                        disabled={saving}
+                        checked={editForm.is_active}
+                        onChange={event =>
                           setEditForm(previous => ({
                             ...previous,
-                            is_active: checked
+                            is_active: event.target.checked
                           }))
                         }
-                      }}
-                    />
+                      />
 
-                    <div>
-                      <strong>Cuenta activa</strong>
+                      <div>
+                        <strong>Cuenta activa</strong>
 
-                      <span>
-                        Habilitar el acceso al panel una vez completados los
-                        requisitos de inicio de sesión.
-                      </span>
-                    </div>
-                  </label>
-                </section>
+                        <span>
+                          Habilitar el acceso al panel administrativo.
+                        </span>
+                      </div>
+                    </label>
+                  </section>
+                )}
 
-                {/* PERMISOS */}
+                {/* PERMISOS AUTOMÁTICOS */}
 
                 <section className='users-form-section'>
-                  <div className='users-permissions-heading'>
+                  <div className='users-information'>
+                    <ShieldCheck size={24} />
+
                     <div>
-                      <h3>Permisos de acceso</h3>
+                      <strong>Acceso a las funciones del kiosco</strong>
 
                       <p>
-                        Seleccioná las funciones que podrá utilizar el empleado.
+                        Los permisos operativos se asignarán automáticamente al
+                        guardar el usuario. No es necesario configurarlos
+                        manualmente.
                       </p>
                     </div>
-
-                    <button
-                      type='button'
-                      className='btn btn-secondary'
-                      onClick={applyDefaultPermissions}
-                      disabled={formDisabled}
-                    >
-                      Usar recomendados
-                    </button>
                   </div>
-
-                  {loadingPermissions ? (
-                    <div className='users-empty-state'>
-                      <LoaderCircle size={28} className='users-spinner' />
-
-                      <p>Cargando permisos...</p>
-                    </div>
-                  ) : permissionsError ? (
-                    <div className='users-alert users-alert-error' role='alert'>
-                      <AlertCircle size={20} />
-
-                      <span>
-                        {permissionsError}. Cerrá el formulario y volvé a
-                        abrirlo.
-                      </span>
-                    </div>
-                  ) : (
-                    <div className='users-permissions-grid'>
-                      {PERMISSION_GROUPS.map(group => (
-                        <div
-                          className='users-permission-group'
-                          key={group.title}
-                        >
-                          <h4>{group.title}</h4>
-
-                          {group.permissions.map(permission => (
-                            <label
-                              className='users-permission-option'
-                              key={permission.code}
-                            >
-                              <input
-                                type='checkbox'
-                                disabled={formDisabled}
-                                checked={selectedPermissions.includes(
-                                  permission.code
-                                )}
-                                onChange={() =>
-                                  togglePermission(permission.code)
-                                }
-                              />
-
-                              <div>
-                                <strong>{permission.label}</strong>
-
-                                <span>{permission.description}</span>
-                              </div>
-                            </label>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  )}
                 </section>
               </div>
 

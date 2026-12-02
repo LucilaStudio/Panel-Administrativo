@@ -12,10 +12,10 @@ import type {
 
 import {
   AVAILABLE_PERMISSION_CODES,
+  DEFAULT_EMPLOYEE_PERMISSIONS,
   MIN_USER_PASSWORD_LENGTH,
   MAX_USER_PASSWORD_BYTES
 } from '../types/user'
-
 /* ========================================
    TIPOS INTERNOS
 ======================================== */
@@ -294,14 +294,15 @@ export async function createEmployee (
   */
 
   try {
-    await setUserPermissions(userId, form.permissions)
+    await setUserPermissions(userId, DEFAULT_EMPLOYEE_PERMISSIONS)
 
-    if (form.is_active) {
-      await setEmployeeStatus(userId, true)
-    }
-  } catch {
+    await setEmployeeStatus(userId, true)
+  } catch (error) {
     throw new Error(
-      'La cuenta fue creada, pero no se pudo completar su configuración. Actualizá el listado de usuarios y revisá sus permisos y estado antes de volver a intentar.'
+      `La cuenta fue creada, pero no se pudo completar su configuración. ${getUserError(
+        error
+      )}`,
+      { cause: error }
     )
   }
 
@@ -355,18 +356,29 @@ export async function updateEmployee (
   }
 
   try {
-    /*
-      Si se solicita desactivar la cuenta,
-      lo hacemos antes de modificar los permisos.
-    */
+    // ======================================
+    // DESACTIVAR CUENTA SI CORRESPONDE
+    // ======================================
 
     if (!form.is_active) {
       await setEmployeeStatus(userId, false)
     }
 
+    // ======================================
+    // ACTUALIZAR NOMBRE DEL USUARIO
+    // ======================================
+
     await updateEmployeeProfile(userId, form.full_name)
 
-    await setUserPermissions(userId, form.permissions)
+    // ======================================
+    // ASIGNAR TODOS LOS PERMISOS OPERATIVOS
+    // ======================================
+
+    await setUserPermissions(userId, DEFAULT_EMPLOYEE_PERMISSIONS)
+
+    // ======================================
+    // ACTIVAR CUENTA SI CORRESPONDE
+    // ======================================
 
     if (form.is_active) {
       await setEmployeeStatus(userId, true)
