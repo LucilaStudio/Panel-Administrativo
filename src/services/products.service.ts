@@ -25,6 +25,7 @@ const PRODUCT_COLUMNS = [
   'sale_price',
   'stock',
   'minimum_stock',
+  'unit_quantity',
   'unit',
   'image_url',
   'is_active',
@@ -58,6 +59,30 @@ function optionalNumber (value: string): number | null {
   }
 
   return number
+}
+
+// ==========================================
+// VALIDAR CANTIDAD DE MEDIDA
+// ==========================================
+
+function optionalUnitQuantity (value: string | undefined): number | null {
+  const cleanValue = (value ?? '').trim()
+
+  if (!cleanValue) {
+    return null
+  }
+
+  if (!/^\d+(?:[.,]\d+)?$/.test(cleanValue)) {
+    throw new Error('Ingresá una cantidad numérica válida.')
+  }
+
+  const quantity = Number(cleanValue.replace(',', '.'))
+
+  if (!Number.isFinite(quantity) || quantity <= 0) {
+    throw new Error('La cantidad de medida debe ser mayor a cero.')
+  }
+
+  return quantity
 }
 
 function normalizeText (value: string | null | undefined): string {
@@ -357,7 +382,7 @@ export async function getProductSuppliers (): Promise<Supplier[]> {
 // ==========================================
 
 export async function createProduct (form: ProductFormData): Promise<string> {
-  const { data, error } = await supabase.rpc('create_product', {
+  const { data, error } = await supabase.rpc('create_product_v2', {
     p_name: optionalText(form.name),
 
     p_description: optionalText(form.description),
@@ -380,6 +405,8 @@ export async function createProduct (form: ProductFormData): Promise<string> {
 
     p_minimum_stock: optionalNumber(form.minimum_stock),
 
+    p_unit_quantity: optionalUnitQuantity(form.unit_quantity),
+
     p_unit: optionalText(form.unit),
 
     p_image_url: optionalText(form.image_url),
@@ -400,7 +427,7 @@ export async function updateProduct (
   id: string,
   form: ProductFormData
 ): Promise<string> {
-  const { data, error } = await supabase.rpc('update_product', {
+  const { data, error } = await supabase.rpc('update_product_v2', {
     p_id: id,
 
     p_name: optionalText(form.name),
@@ -418,6 +445,8 @@ export async function updateProduct (
     p_supplier_id: optionalText(form.supplier_id),
 
     p_minimum_stock: optionalNumber(form.minimum_stock),
+
+    p_unit_quantity: optionalUnitQuantity(form.unit_quantity),
 
     p_unit: optionalText(form.unit),
 

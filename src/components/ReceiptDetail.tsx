@@ -141,21 +141,20 @@ export default function ReceiptDetail ({
   useEffect(() => {
     let cancelled = false
 
-    setPreparedFile(null)
+    const task = window.setTimeout(async () => {
+      if (cancelled) return
 
-    if (!receiptDocument || !permissions.canShare) {
-      setPreparingFile(false)
+      setPreparedFile(null)
 
-      return
-    }
+      if (!receiptDocument || !permissions.canShare) {
+        setPreparingFile(false)
+        return
+      }
 
-    const currentDocument = receiptDocument
-
-    async function prepareFile () {
       setPreparingFile(true)
 
       try {
-        const file = await createReceiptPdfFile(currentDocument, { format })
+        const file = await createReceiptPdfFile(receiptDocument, { format })
 
         if (!cancelled) {
           setPreparedFile(file)
@@ -169,12 +168,11 @@ export default function ReceiptDetail ({
           setPreparingFile(false)
         }
       }
-    }
-
-    void prepareFile()
+    }, 0)
 
     return () => {
       cancelled = true
+      window.clearTimeout(task)
     }
   }, [receiptDocument, format, permissions.canShare])
 

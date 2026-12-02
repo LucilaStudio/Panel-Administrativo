@@ -1336,7 +1336,6 @@ export default function Receipts () {
                   rows={4}
                   maxLength={500}
                   disabled={processing}
-                  autoFocus
                 />
 
                 <small className='form-help'>

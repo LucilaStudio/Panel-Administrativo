@@ -114,7 +114,9 @@ export default function EditProduct () {
 
         const results = await Promise.allSettled([
           getProductCategories(),
+
           canViewCost ? getProductCosts() : Promise.resolve([]),
+
           getProductImageUrl(currentProduct.image_url)
         ])
 
@@ -126,13 +128,17 @@ export default function EditProduct () {
 
         let costPrice: number | null = null
 
-        // Cargar categorías.
+        // ==================================
+        // CARGAR CATEGORÍAS
+        // ==================================
 
         if (categoryResult.status === 'fulfilled') {
           setCategories(categoryResult.value)
         }
 
-        // Cargar precio de costo.
+        // ==================================
+        // CARGAR PRECIO DE COSTO
+        // ==================================
 
         if (canViewCost && costResult.status === 'fulfilled') {
           const cost = costResult.value.find(
@@ -141,11 +147,14 @@ export default function EditProduct () {
 
           if (cost) {
             costPrice = cost.cost_price
+
             setCostLoaded(true)
           }
         }
 
-        // Cargar imagen.
+        // ==================================
+        // CONSERVAR IMAGEN EXISTENTE
+        // ==================================
 
         if (imageResult.status === 'fulfilled') {
           setExistingImageUrl(imageResult.value)
@@ -157,7 +166,9 @@ export default function EditProduct () {
           )
         }
 
-        // Preparar formulario.
+        // ==================================
+        // PREPARAR FORMULARIO
+        // ==================================
 
         const productForm: ProductFormData = {
           name: currentProduct.name ?? '',
@@ -172,8 +183,6 @@ export default function EditProduct () {
 
           category_id: currentProduct.category_id ?? '',
 
-          // Referencia interna para conservar
-          // la compatibilidad con Supabase.
           supplier_id: currentProduct.supplier_id ?? '',
 
           cost_price: costPrice === null ? '' : String(costPrice),
@@ -190,6 +199,15 @@ export default function EditProduct () {
             currentProduct.minimum_stock === null
               ? ''
               : String(currentProduct.minimum_stock),
+
+          // ================================
+          // CANTIDAD Y UNIDAD DE MEDIDA
+          // ================================
+
+          unit_quantity:
+            currentProduct.unit_quantity == null
+              ? ''
+              : String(currentProduct.unit_quantity),
 
           unit: currentProduct.unit ?? '',
 
@@ -222,6 +240,7 @@ export default function EditProduct () {
 
     return () => {
       cancelled = true
+
       window.clearTimeout(task)
     }
   }, [id, canViewCost])
@@ -242,7 +261,9 @@ export default function EditProduct () {
   // ========================================
 
   const handleSubmit = async () => {
-    if (!product || submittingRef.current || saved) return
+    if (!product || submittingRef.current || saved) {
+      return
+    }
 
     setError('')
     setWarning('')
@@ -253,8 +274,9 @@ export default function EditProduct () {
 
     const stockChanged = form.stock !== originalForm.stock
 
-    // Actualmente Supabase permite actualizar
-    // cantidades, pero no volver el stock a null.
+    // ======================================
+    // VALIDACIÓN INTERNA DE STOCK
+    // ======================================
 
     if (canEditStock && stockChanged && !form.stock.trim()) {
       setError(
@@ -273,7 +295,9 @@ export default function EditProduct () {
     try {
       let imagePath = form.image_url
 
-      // Subir una nueva imagen, si corresponde.
+      // ====================================
+      // CONSERVAR COMPATIBILIDAD DE IMÁGENES
+      // ====================================
 
       if (imageFile && canEditImage) {
         imagePath = await uploadProductImage(product.id, imageFile)
@@ -281,12 +305,22 @@ export default function EditProduct () {
         completedSteps.push('carga de imagen')
       }
 
+      // ====================================
+      // PREPARAR INFORMACIÓN ACTUALIZADA
+      // ====================================
+
       const updatedForm: ProductFormData = {
         ...form,
+
         image_url: imagePath
       }
 
-      // Guardar información general.
+      // ====================================
+      // GUARDAR INFORMACIÓN GENERAL
+      // ====================================
+
+      // Incluye la cantidad numérica y
+      // la unidad de medida.
 
       await updateProduct(product.id, updatedForm)
 
@@ -294,19 +328,25 @@ export default function EditProduct () {
 
       setForm(previous => ({
         ...previous,
+
         image_url: imagePath
       }))
 
       setOriginalForm(previous => ({
         ...updatedForm,
+
         sale_price: previous.sale_price,
+
         cost_price: previous.cost_price,
+
         stock: previous.stock
       }))
 
       setImageFile(null)
 
-      // Actualizar vista previa de la imagen.
+      // ====================================
+      // ACTUALIZAR REFERENCIA DE IMAGEN
+      // ====================================
 
       if (imagePath) {
         try {
@@ -324,7 +364,9 @@ export default function EditProduct () {
         setExistingImageUrl(null)
       }
 
-      // Actualizar precio de venta.
+      // ====================================
+      // ACTUALIZAR PRECIO DE VENTA
+      // ====================================
 
       if (canEditPrices && salePriceChanged) {
         await updateProductPrice(
@@ -338,11 +380,14 @@ export default function EditProduct () {
 
         setOriginalForm(previous => ({
           ...previous,
+
           sale_price: form.sale_price
         }))
       }
 
-      // Actualizar precio de costo.
+      // ====================================
+      // CONSERVAR LÓGICA INTERNA DE COSTOS
+      // ====================================
 
       if (canEditPrices && canViewCost && costLoaded && costPriceChanged) {
         await updateProductPrice(
@@ -356,11 +401,14 @@ export default function EditProduct () {
 
         setOriginalForm(previous => ({
           ...previous,
+
           cost_price: form.cost_price
         }))
       }
 
-      // Actualizar stock.
+      // ====================================
+      // CONSERVAR LÓGICA INTERNA DE STOCK
+      // ====================================
 
       if (canEditStock && stockChanged) {
         await updateProductStock(product.id, form.stock, 'Edición de producto')
@@ -369,9 +417,14 @@ export default function EditProduct () {
 
         setOriginalForm(previous => ({
           ...previous,
+
           stock: form.stock
         }))
       }
+
+      // ====================================
+      // CAMBIOS GUARDADOS
+      // ====================================
 
       setSaved(true)
 
@@ -391,6 +444,7 @@ export default function EditProduct () {
       }
     } finally {
       submittingRef.current = false
+
       setSubmitting(false)
     }
   }
@@ -421,7 +475,9 @@ export default function EditProduct () {
 
   return (
     <section className='products-page'>
-      {/* RUTA DE NAVEGACIÓN */}
+      {/* =================================
+          RUTA DE NAVEGACIÓN
+      ================================= */}
 
       <nav className='page-breadcrumb' aria-label='Ruta de navegación'>
         <Link to='/'>Inicio</Link>
@@ -435,7 +491,9 @@ export default function EditProduct () {
         <span aria-current='page'>Editar producto</span>
       </nav>
 
-      {/* ENCABEZADO */}
+      {/* =================================
+          ENCABEZADO
+      ================================= */}
 
       <div className='products-page-toolbar'>
         <div className='products-page-heading'>
@@ -461,7 +519,9 @@ export default function EditProduct () {
         </button>
       </div>
 
-      {/* ESTADO DE CARGA */}
+      {/* =================================
+          ESTADO DE CARGA
+      ================================= */}
 
       {loading ? (
         <div className='card products-loading'>
@@ -470,7 +530,9 @@ export default function EditProduct () {
           <p>Cargando producto...</p>
         </div>
       ) : !product ? (
-        /* PRODUCTO NO ENCONTRADO */
+        /* ===============================
+           PRODUCTO NO ENCONTRADO
+        =============================== */
 
         <div className='card products-empty'>
           <AlertCircle size={42} />
@@ -485,7 +547,9 @@ export default function EditProduct () {
           </Link>
         </div>
       ) : saved ? (
-        /* CAMBIOS GUARDADOS */
+        /* ===============================
+           CAMBIOS GUARDADOS
+        =============================== */
 
         <section className='card product-created-card'>
           <div className='product-created-icon'>
@@ -520,6 +584,7 @@ export default function EditProduct () {
               className='btn btn-secondary'
               onClick={() => {
                 setSaved(false)
+
                 setError('')
               }}
             >
@@ -534,41 +599,22 @@ export default function EditProduct () {
           </div>
         </section>
       ) : (
-        /* FORMULARIO DE EDICIÓN */
+        /* ===============================
+           FORMULARIO DE EDICIÓN
+        =============================== */
 
         <>
+          {/* PRODUCTO SELECCIONADO */}
+
           <div className='card product-edit-information'>
             <div>
               <span>Producto seleccionado</span>
 
               <strong>{originalForm.name || 'Producto sin nombre'}</strong>
             </div>
-
-            <span
-              className={
-                product.is_active
-                  ? 'badge badge-success'
-                  : 'badge badge-neutral'
-              }
-            >
-              {product.is_active ? 'Activo' : 'Inactivo'}
-            </span>
           </div>
 
-          {/* ADVERTENCIA DE PRODUCTO INACTIVO */}
-
-          {!product.is_active && (
-            <div className='alert alert-warning'>
-              <AlertCircle size={20} />
-
-              <span>
-                Este producto está inactivo. Podés modificar su información
-                general, pero deberás activarlo para modificar precios y stock.
-              </span>
-            </div>
-          )}
-
-          {/* ADVERTENCIAS */}
+          {/* ADVERTENCIAS GENERALES */}
 
           {warning && (
             <div className='alert alert-warning'>

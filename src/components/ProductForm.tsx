@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
-import type { FormEvent, ChangeEvent } from 'react'
+import type { FormEvent } from 'react'
 
 import {
   Package,
@@ -8,27 +8,18 @@ import {
   Camera,
   DollarSign,
   Boxes,
-  ImagePlus,
-  ImageOff,
-  FileText,
   Save,
   X,
   Info,
   AlertCircle,
-  LoaderCircle,
-  Trash2
+  LoaderCircle
 } from 'lucide-react'
 
 import BarcodeScanner from './BarcodeScanner'
 
-import { PRODUCT_UNITS } from '../types/product'
+import { PRODUCT_UNITS, formatProductMeasurement } from '../types/product'
 
 import type { ProductFormData, Category } from '../types/product'
-
-import {
-  validateProductImage,
-  getProductError
-} from '../services/products.service'
 
 import '../styles/products.css'
 
@@ -70,87 +61,42 @@ export default function ProductForm ({
   mode,
   values,
   categories,
-  imageFile,
-  existingImageUrl = null,
   submitting = false,
-  canViewCost = true,
   canEditPrices = true,
-  canEditStock = true,
-  canEditImage = true,
   error = '',
   onChange,
-  onImageChange,
   onSubmit,
   onCancel
 }: ProductFormProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null)
-
   const barcodeInputRef = useRef<HTMLInputElement>(null)
 
   const [scannerOpen, setScannerOpen] = useState(false)
 
-  const [imagePreview, setImagePreview] = useState<string | null>(null)
+  const [measurementError, setMeasurementError] = useState('')
 
-  const [imageError, setImageError] = useState('')
-
-  // ========================================
-  // VISTA PREVIA DE IMAGEN
-  // ========================================
-
-  useEffect(() => {
-    if (!imageFile) return
-
-    const url = URL.createObjectURL(imageFile)
-
-    setImagePreview(url)
-
-    return () => {
-      URL.revokeObjectURL(url)
-    }
-  }, [imageFile])
-
-  const preview = imageFile
-    ? imagePreview
-    : values.image_url
-    ? existingImageUrl
-    : null
+  const isEditing = mode === 'edit'
 
   // ========================================
-  // SELECCIONAR IMAGEN
+  // UNIDAD DE MEDIDA
   // ========================================
 
-  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setImageError('')
+  const quantityValue = (values.unit_quantity ?? '').trim()
 
-    const file = event.target.files?.[0]
+  const normalizedQuantity = quantityValue.replace(',', '.')
 
-    if (!file) return
+  const numericQuantity =
+    normalizedQuantity === '' ? null : Number(normalizedQuantity)
 
-    try {
-      validateProductImage(file)
+  const validQuantity =
+    numericQuantity === null ||
+    (/^\d+(?:[.,]\d+)?$/.test(quantityValue) &&
+      Number.isFinite(numericQuantity) &&
+      numericQuantity > 0)
 
-      onImageChange(file)
-    } catch (validationError) {
-      setImageError(getProductError(validationError))
-    } finally {
-      event.target.value = ''
-    }
-  }
-
-  // ========================================
-  // QUITAR IMAGEN
-  // ========================================
-
-  const handleRemoveImage = () => {
-    onImageChange(null)
-    onChange('image_url', '')
-    setImagePreview(null)
-    setImageError('')
-
-    if (fileInputRef.current) {
-      fileInputRef.current.value = ''
-    }
-  }
+  const measurementPreview = formatProductMeasurement(
+    validQuantity ? numericQuantity : null,
+    values.unit
+  )
 
   // ========================================
   // CÓDIGO DE BARRAS DETECTADO
@@ -169,6 +115,16 @@ export default function ProductForm ({
     event.preventDefault()
 
     if (submitting) return
+
+    setMeasurementError('')
+
+    if (!validQuantity) {
+      setMeasurementError(
+        'Ingresá una cantidad numérica mayor a cero o dejá el campo vacío.'
+      )
+
+      return
+    }
 
     void onSubmit()
   }
@@ -192,12 +148,15 @@ export default function ProductForm ({
         {error && (
           <div className='alert alert-danger' role='alert'>
             <AlertCircle size={20} />
+
             <span>{error}</span>
           </div>
         )}
 
         <fieldset className='product-form-fieldset' disabled={submitting}>
-          {/* INFORMACIÓN GENERAL */}
+          {/* =================================
+              INFORMACIÓN GENERAL
+          ================================= */}
 
           <section className='card product-form-section'>
             <div className='product-section-heading'>
@@ -207,6 +166,7 @@ export default function ProductForm ({
 
               <div>
                 <h2>Información general</h2>
+
                 <p>Datos principales del producto.</p>
               </div>
             </div>
@@ -220,39 +180,9 @@ export default function ProductForm ({
                 <input
                   id='product-name'
                   type='text'
-                  placeholder='Ej. Coca-Cola 500 ml'
+                  placeholder='Ej. Coca-Cola'
                   value={values.name}
                   onChange={event => onChange('name', event.target.value)}
-                />
-              </div>
-
-              {/* DESCRIPCIÓN */}
-
-              <div className='form-group product-full-width'>
-                <label htmlFor='product-description'>Descripción</label>
-
-                <textarea
-                  id='product-description'
-                  rows={3}
-                  placeholder='Descripción del producto'
-                  value={values.description}
-                  onChange={event =>
-                    onChange('description', event.target.value)
-                  }
-                />
-              </div>
-
-              {/* MARCA */}
-
-              <div className='form-group'>
-                <label htmlFor='product-brand'>Marca</label>
-
-                <input
-                  id='product-brand'
-                  type='text'
-                  placeholder='Marca del producto'
-                  value={values.brand}
-                  onChange={event => onChange('brand', event.target.value)}
                 />
               </div>
 
@@ -278,6 +208,7 @@ export default function ProductForm ({
                     .map(category => (
                       <option key={category.id} value={category.id}>
                         {category.name}
+
                         {!category.is_active ? ' (Inactiva)' : ''}
                       </option>
                     ))}
@@ -301,10 +232,13 @@ export default function ProductForm ({
                     onKeyDown={event => {
                       if (event.key === 'Enter') {
                         event.preventDefault()
+
                         barcodeInputRef.current?.select()
                       }
                     }}
                   />
+
+                  {/* LECTOR FÍSICO */}
 
                   <button
                     type='button'
@@ -313,11 +247,14 @@ export default function ProductForm ({
                     aria-label='Utilizar lector físico'
                     onClick={() => {
                       barcodeInputRef.current?.focus()
+
                       barcodeInputRef.current?.select()
                     }}
                   >
                     <ScanBarcode size={21} />
                   </button>
+
+                  {/* ESCÁNER CON CÁMARA */}
 
                   <button
                     type='button'
@@ -334,26 +271,12 @@ export default function ProductForm ({
                   Compatible con lectores físicos que funcionan como teclado.
                 </span>
               </div>
-
-              {/* CÓDIGO INTERNO */}
-
-              <div className='form-group'>
-                <label htmlFor='product-internal-code'>Código interno</label>
-
-                <input
-                  id='product-internal-code'
-                  type='text'
-                  placeholder='Código opcional'
-                  value={values.internal_code}
-                  onChange={event =>
-                    onChange('internal_code', event.target.value)
-                  }
-                />
-              </div>
             </div>
           </section>
 
-          {/* PRECIOS */}
+          {/* =================================
+              PRECIO DE VENTA
+          ================================= */}
 
           <section className='card product-form-section'>
             <div className='product-section-heading'>
@@ -362,41 +285,14 @@ export default function ProductForm ({
               </div>
 
               <div>
-                <h2>Precios</h2>
-                <p>Valores de compra y venta.</p>
+                <h2>Precio de venta</h2>
+
+                <p>Precio de venta del producto.</p>
               </div>
             </div>
 
             <div className='product-form-grid'>
-              {/* PRECIO DE COSTO */}
-
-              {canViewCost && (
-                <div className='form-group'>
-                  <label htmlFor='product-cost'>Precio de costo</label>
-
-                  <div className='product-money-input'>
-                    <span>$</span>
-
-                    <input
-                      id='product-cost'
-                      type='number'
-                      min='0'
-                      step='0.01'
-                      inputMode='decimal'
-                      placeholder='Sin especificar'
-                      value={values.cost_price}
-                      disabled={!canEditPrices}
-                      onChange={event =>
-                        onChange('cost_price', event.target.value)
-                      }
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* PRECIO DE VENTA */}
-
-              <div className='form-group'>
+              <div className='form-group product-full-width'>
                 <label htmlFor='product-sale-price'>Precio de venta</label>
 
                 <div className='product-money-input'>
@@ -424,7 +320,9 @@ export default function ProductForm ({
             </p>
           </section>
 
-          {/* STOCK E INVENTARIO */}
+          {/* =================================
+              UNIDAD DE MEDIDA
+          ================================= */}
 
           <section className='card product-form-section'>
             <div className='product-section-heading'>
@@ -433,60 +331,51 @@ export default function ProductForm ({
               </div>
 
               <div>
-                <h2>Stock e inventario</h2>
-                <p>Cantidades y unidades de medida.</p>
+                <h2>Unidad de medida</h2>
+
+                <p>Indicá la cantidad y la presentación del producto.</p>
               </div>
             </div>
 
             <div className='product-form-grid'>
-              {/* STOCK */}
+              {/* CANTIDAD NUMÉRICA */}
 
               <div className='form-group'>
-                <label htmlFor='product-stock'>
-                  {mode === 'create' ? 'Stock inicial' : 'Stock actual'}
+                <label htmlFor='product-unit-quantity'>
+                  Cantidad (opcional)
                 </label>
 
                 <input
-                  id='product-stock'
-                  type='number'
-                  step='0.001'
+                  id='product-unit-quantity'
+                  type='text'
                   inputMode='decimal'
-                  placeholder='Sin especificar'
-                  value={values.stock}
-                  disabled={!canEditStock}
-                  onChange={event => onChange('stock', event.target.value)}
+                  autoComplete='off'
+                  placeholder='Ej. 1, 100 o 1,5'
+                  value={values.unit_quantity ?? ''}
+                  aria-invalid={Boolean(measurementError)}
+                  onChange={event => {
+                    onChange('unit_quantity', event.target.value)
+
+                    setMeasurementError('')
+                  }}
                 />
-              </div>
 
-              {/* STOCK MÍNIMO */}
-
-              <div className='form-group'>
-                <label htmlFor='product-minimum-stock'>Stock mínimo</label>
-
-                <input
-                  id='product-minimum-stock'
-                  type='number'
-                  min='0'
-                  step='0.001'
-                  inputMode='decimal'
-                  placeholder='Sin especificar'
-                  value={values.minimum_stock}
-                  onChange={event =>
-                    onChange('minimum_stock', event.target.value)
-                  }
-                />
+                <span className='form-help'>
+                  Podés ingresar números enteros o decimales.
+                </span>
               </div>
 
               {/* UNIDAD DE MEDIDA */}
 
-              <div className='form-group product-full-width'>
-                <label htmlFor='product-unit'>Unidad de medida</label>
+              <div className='form-group'>
+                <label htmlFor='product-unit'>Medida (opcional)</label>
 
                 <input
                   id='product-unit'
                   type='text'
                   list='product-units'
-                  placeholder='Unidad, kg, litros...'
+                  autoComplete='off'
+                  placeholder='Seleccionar o escribir'
                   value={values.unit}
                   onChange={event => onChange('unit', event.target.value)}
                 />
@@ -496,121 +385,50 @@ export default function ProductForm ({
                     <option key={unit} value={unit} />
                   ))}
                 </datalist>
-              </div>
-            </div>
-          </section>
 
-          {/* IMAGEN DEL PRODUCTO */}
-
-          <section className='card product-form-section'>
-            <div className='product-section-heading'>
-              <div className='product-section-icon'>
-                <ImagePlus size={22} />
+                <span className='form-help'>
+                  Elegí una unidad o escribí una personalizada.
+                </span>
               </div>
 
-              <div>
-                <h2>Imagen del producto</h2>
-                <p>Agregá una fotografía opcional.</p>
-              </div>
-            </div>
+              {/* ERROR DE CANTIDAD */}
 
-            <input
-              ref={fileInputRef}
-              type='file'
-              accept='image/jpeg,image/png,image/webp'
-              onChange={handleImageChange}
-              disabled={!canEditImage}
-              hidden
-            />
+              {measurementError && (
+                <div
+                  className='alert alert-danger product-full-width'
+                  role='alert'
+                >
+                  <AlertCircle size={20} />
 
-            {preview ? (
-              <div className='product-image-preview'>
-                <img src={preview} alt='Vista previa del producto' />
+                  <span>{measurementError}</span>
+                </div>
+              )}
 
-                {canEditImage && (
-                  <div className='product-image-actions'>
-                    <button
-                      type='button'
-                      className='btn btn-secondary'
-                      onClick={() => fileInputRef.current?.click()}
-                    >
-                      <ImagePlus size={18} />
-                      Cambiar imagen
-                    </button>
+              {/* VISTA PREVIA */}
 
-                    <button
-                      type='button'
-                      className='btn btn-danger'
-                      onClick={handleRemoveImage}
-                    >
-                      <Trash2 size={18} />
-                      Quitar imagen
-                    </button>
+              {validQuantity && measurementPreview && (
+                <div className='product-measurement-preview product-full-width'>
+                  <Boxes size={23} />
+
+                  <div>
+                    <span>Presentación del producto</span>
+
+                    <strong>{measurementPreview}</strong>
                   </div>
-                )}
-              </div>
-            ) : (
-              <button
-                type='button'
-                className='product-image-upload'
-                disabled={!canEditImage}
-                onClick={() => fileInputRef.current?.click()}
-              >
-                {canEditImage ? (
-                  <ImagePlus size={38} />
-                ) : (
-                  <ImageOff size={38} />
-                )}
+                </div>
+              )}
+            </div>
 
-                <strong>
-                  {canEditImage
-                    ? 'Seleccionar imagen'
-                    : 'Sin imagen disponible'}
-                </strong>
-
-                <span>JPG, PNG o WEBP · Máximo 5 MB</span>
-              </button>
-            )}
-
-            {imageError && (
-              <div className='alert alert-danger' role='alert'>
-                <AlertCircle size={18} />
-                <span>{imageError}</span>
-              </div>
-            )}
+            <p className='form-help'>
+              Ambos campos son opcionales e independientes. Podés completar uno,
+              ambos o dejarlos vacíos. Esta información no representa el stock.
+            </p>
           </section>
-
-          {/* OBSERVACIONES */}
-
-          {mode === 'create' && (
-            <section className='card product-form-section'>
-              <div className='product-section-heading'>
-                <div className='product-section-icon'>
-                  <FileText size={22} />
-                </div>
-
-                <div>
-                  <h2>Observaciones adicionales</h2>
-                  <p>Información interna del producto.</p>
-                </div>
-              </div>
-
-              <div className='form-group'>
-                <label htmlFor='product-notes'>Observaciones</label>
-
-                <textarea
-                  id='product-notes'
-                  rows={4}
-                  placeholder='Información adicional...'
-                  value={values.notes}
-                  onChange={event => onChange('notes', event.target.value)}
-                />
-              </div>
-            </section>
-          )}
         </fieldset>
 
-        {/* BOTONES DEL FORMULARIO */}
+        {/* =================================
+            BOTONES DEL FORMULARIO
+        ================================= */}
 
         <div className='card product-form-actions'>
           <button
@@ -637,14 +455,16 @@ export default function ProductForm ({
               <>
                 <Save size={19} />
 
-                {mode === 'create' ? 'Guardar producto' : 'Guardar cambios'}
+                {isEditing ? 'Guardar cambios' : 'Guardar producto'}
               </>
             )}
           </button>
         </div>
       </form>
 
-      {/* ESCÁNER DE CÓDIGOS DE BARRAS */}
+      {/* =================================
+          ESCÁNER DE CÓDIGOS DE BARRAS
+      ================================= */}
 
       {scannerOpen && (
         <BarcodeScanner

@@ -375,7 +375,8 @@ export async function updateEmployee (
     throw new Error(
       `${getUserError(
         error
-      )} Algunos cambios podrían haberse guardado. Actualizá el listado antes de volver a editar.`
+      )} Algunos cambios podrían haberse guardado. Actualizá el listado antes de volver a editar.`,
+      { cause: error }
     )
   }
 }

@@ -45,6 +45,12 @@ import {
 } from '../../services/categories.service'
 
 import '../../styles/categories.css'
+function canAutoFocus (): boolean {
+  return (
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    navigator.maxTouchPoints === 0
+  )
+}
 
 // ==========================================
 // CATEGORÍAS
@@ -127,11 +133,10 @@ export default function Categories () {
   // ========================================
 
   useEffect(() => {
-    if (formOpen) {
+    if (formOpen && canAutoFocus()) {
       nameInputRef.current?.focus()
     }
   }, [formOpen, editingId])
-
   // ========================================
   // FILTROS
   // ========================================
@@ -243,7 +248,9 @@ export default function Categories () {
     if (!form.name.trim()) {
       setFormError('Ingresá un nombre para la categoría.')
 
-      nameInputRef.current?.focus()
+      if (canAutoFocus()) {
+        nameInputRef.current?.focus()
+      }
 
       return
     }

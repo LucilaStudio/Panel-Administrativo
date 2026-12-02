@@ -54,15 +54,7 @@ import {
 
 import '../../styles/users.css'
 
-/* ========================================
-   TIPOS INTERNOS
-======================================== */
-
 type ModalMode = 'create' | 'edit' | null
-
-/* ========================================
-   COMPONENTE PRINCIPAL
-======================================== */
 
 export default function Users () {
   const { isAdmin, hasPermission } = useAuth()
@@ -76,15 +68,10 @@ export default function Users () {
   ======================================== */
 
   const [users, setUsers] = useState<SystemUser[]>([])
-
   const [filters, setFilters] = useState<UserFilters>(EMPTY_USER_FILTERS)
-
   const [loading, setLoading] = useState(true)
-
   const [error, setError] = useState('')
-
   const [success, setSuccess] = useState('')
-
   const [reloadKey, setReloadKey] = useState(0)
 
   /* ========================================
@@ -107,13 +94,9 @@ export default function Users () {
   })
 
   const [formError, setFormError] = useState('')
-
   const [saving, setSaving] = useState(false)
-
   const [loadingPermissions, setLoadingPermissions] = useState(false)
-
   const [permissionsError, setPermissionsError] = useState('')
-
   const [showPassword, setShowPassword] = useState(false)
 
   /* ========================================
@@ -125,7 +108,6 @@ export default function Users () {
   )
 
   const [confirmationError, setConfirmationError] = useState('')
-
   const [processing, setProcessing] = useState(false)
 
   /* ========================================
@@ -588,7 +570,6 @@ export default function Users () {
 
             <div>
               <span>Total de usuarios</span>
-
               <strong>{summary.total}</strong>
             </div>
           </article>
@@ -600,7 +581,6 @@ export default function Users () {
 
             <div>
               <span>Usuarios activos</span>
-
               <strong>{summary.active}</strong>
             </div>
           </article>
@@ -612,7 +592,6 @@ export default function Users () {
 
             <div>
               <span>Usuarios inactivos</span>
-
               <strong>{summary.inactive}</strong>
             </div>
           </article>
@@ -624,7 +603,6 @@ export default function Users () {
 
             <div>
               <span>Administradores</span>
-
               <strong>{summary.administrators}</strong>
             </div>
           </article>
@@ -646,7 +624,9 @@ export default function Users () {
         </div>
       </div>
 
-      {/* LISTADO */}
+      {/* ========================================
+          LISTADO DE USUARIOS
+      ======================================== */}
 
       <section className='users-list-card'>
         <div className='users-list-heading'>
@@ -692,9 +672,7 @@ export default function Users () {
             }
           >
             <option value='all'>Todos los estados</option>
-
             <option value='active'>Activos</option>
-
             <option value='inactive'>Inactivos</option>
           </select>
 
@@ -709,9 +687,7 @@ export default function Users () {
             }
           >
             <option value='all'>Todos los roles</option>
-
             <option value='admin'>Administradores</option>
-
             <option value='employee'>Empleados</option>
           </select>
         </div>
@@ -757,20 +733,19 @@ export default function Users () {
             </button>
           </div>
         ) : (
+          /* ========================================
+             TABLA RESPONSIVE
+          ======================================== */
+
           <div className='users-table-container'>
             <table className='users-table'>
               <thead>
                 <tr>
                   <th>Usuario</th>
-
                   <th>Rol</th>
-
                   <th>Estado</th>
-
                   <th>Permisos</th>
-
                   <th>Último acceso</th>
-
                   <th>Acciones</th>
                 </tr>
               </thead>
@@ -780,7 +755,7 @@ export default function Users () {
                   <tr key={user.user_id}>
                     {/* USUARIO */}
 
-                    <td>
+                    <td data-label='Usuario'>
                       <div className='users-person'>
                         <div className='users-avatar'>
                           {getUserInitials(user.full_name, user.email)}
@@ -796,7 +771,7 @@ export default function Users () {
 
                     {/* ROL */}
 
-                    <td>
+                    <td data-label='Rol'>
                       <span
                         className={
                           user.role === 'admin'
@@ -812,7 +787,7 @@ export default function Users () {
 
                     {/* ESTADO */}
 
-                    <td>
+                    <td data-label='Estado'>
                       <span
                         className={
                           user.is_active
@@ -828,19 +803,23 @@ export default function Users () {
 
                     {/* PERMISOS */}
 
-                    <td>
-                      {user.role === 'admin'
-                        ? 'Acceso completo'
-                        : `${user.permissions_count} permisos`}
+                    <td data-label='Permisos'>
+                      <span>
+                        {user.role === 'admin'
+                          ? 'Acceso completo'
+                          : `${user.permissions_count} permisos`}
+                      </span>
                     </td>
 
                     {/* ÚLTIMO ACCESO */}
 
-                    <td>{formatUserDate(user.last_sign_in_at)}</td>
+                    <td data-label='Último acceso'>
+                      <span>{formatUserDate(user.last_sign_in_at)}</span>
+                    </td>
 
                     {/* ACCIONES */}
 
-                    <td>
+                    <td data-label='Acciones'>
                       {user.role === 'admin' ? (
                         <span className='users-protected'>
                           <LockKeyhole size={15} />
@@ -848,6 +827,8 @@ export default function Users () {
                         </span>
                       ) : canManage ? (
                         <div className='users-table-actions'>
+                          {/* EDITAR */}
+
                           <button
                             type='button'
                             className='users-action-button'
@@ -859,6 +840,8 @@ export default function Users () {
                           >
                             <Pencil size={18} />
                           </button>
+
+                          {/* ACTIVAR O DESACTIVAR */}
 
                           <button
                             type='button'
@@ -982,7 +965,6 @@ export default function Users () {
                         placeholder='Nombre y apellido'
                         maxLength={120}
                         required
-                        autoFocus
                         disabled={saving}
                         value={
                           modalMode === 'create'
@@ -1035,6 +1017,8 @@ export default function Users () {
                         </span>
                       )}
                     </div>
+
+                    {/* CONTRASEÑA */}
 
                     {modalMode === 'create' && (
                       <div className='form-group users-full-width'>

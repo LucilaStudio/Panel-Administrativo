@@ -41,6 +41,12 @@ import {
 ======================================== */
 
 type SearchMethod = 'barcode' | 'name' | 'camera'
+function canAutoFocus (): boolean {
+  return (
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    navigator.maxTouchPoints === 0
+  )
+}
 
 /* ========================================
    ACCESOS RÁPIDOS
@@ -96,24 +102,19 @@ function LookupProductImage ({ product }: { product: Product }) {
 
     const path = product.image_url
 
-    if (path) {
-      void getProductImageUrl(path)
-        .then(url => {
-          if (!cancelled && url) {
-            setImage({
-              path,
-              url
-            })
-          }
-        })
-        .catch(() => {
-          if (!cancelled) {
-            setImage(null)
-          }
-        })
-    } else {
-      setImage(null)
-    }
+    if (!path) return
+
+    void getProductImageUrl(path)
+      .then(url => {
+        if (!cancelled) {
+          setImage(url ? { path, url } : null)
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setImage(null)
+        }
+      })
 
     return () => {
       cancelled = true
@@ -137,7 +138,6 @@ function LookupProductImage ({ product }: { product: Product }) {
     </div>
   )
 }
-
 /* ========================================
    RESULTADO DE BÚSQUEDA
 ======================================== */
@@ -326,7 +326,7 @@ export default function Dashboard () {
 
     void searchProducts(searchValue, searchMethod)
 
-    if (searchMethod === 'barcode') {
+    if (searchMethod === 'barcode' && canAutoFocus()) {
       inputRef.current?.focus()
       inputRef.current?.select()
     }
@@ -353,7 +353,9 @@ export default function Dashboard () {
 
     setSearchValue('')
 
-    inputRef.current?.focus()
+    if (canAutoFocus()) {
+      inputRef.current?.focus()
+    }
   }
 
   /* ======================================
@@ -361,7 +363,7 @@ export default function Dashboard () {
   ====================================== */
 
   useEffect(() => {
-    if (canLookup && searchMethod !== 'camera') {
+    if (canLookup && searchMethod !== 'camera' && canAutoFocus()) {
       inputRef.current?.focus()
     }
   }, [searchMethod, canLookup])

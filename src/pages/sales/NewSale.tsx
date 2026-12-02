@@ -67,6 +67,13 @@ import {
 
 import '../../styles/sales.css'
 
+function canAutoFocus (): boolean {
+  return (
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    navigator.maxTouchPoints === 0
+  )
+}
+
 // ==========================================
 // COMPONENTE PRINCIPAL
 // ==========================================
@@ -187,7 +194,8 @@ export default function NewSale () {
       searchMethod !== 'camera' &&
       !completedSale &&
       !submitting &&
-      !pendingSale
+      !pendingSale &&
+      canAutoFocus()
     ) {
       inputRef.current?.focus()
     }
@@ -272,7 +280,7 @@ export default function NewSale () {
     setSearchResults([])
     setHasSearched(false)
 
-    if (searchMethod !== 'camera') {
+    if (searchMethod !== 'camera' && canAutoFocus()) {
       inputRef.current?.focus()
     }
   }
@@ -336,7 +344,7 @@ export default function NewSale () {
 
         setSearching(false)
 
-        if (method === 'barcode') {
+        if (method === 'barcode' && canAutoFocus()) {
           inputRef.current?.focus()
           inputRef.current?.select()
         }
@@ -544,7 +552,9 @@ export default function NewSale () {
 
     resetSale()
 
-    inputRef.current?.focus()
+    if (canAutoFocus()) {
+      inputRef.current?.focus()
+    }
   }
 
   // ========================================
@@ -911,7 +921,9 @@ export default function NewSale () {
                         onClick={() => {
                           clearSearch()
 
-                          inputRef.current?.focus()
+                          if (canAutoFocus()) {
+                            inputRef.current?.focus()
+                          }
                         }}
                       >
                         <X size={19} />

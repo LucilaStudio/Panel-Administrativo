@@ -11,35 +11,27 @@ import {
   RefreshCw,
   Pencil,
   Trash2,
-  ImageOff,
   LoaderCircle,
   AlertCircle,
   Filter,
   X,
-  Power,
   CheckCircle2
 } from 'lucide-react'
 
 import { useAuth } from '../../hooks/useAuth'
 
-import { EMPTY_PRODUCT_FILTERS } from '../../types/product'
-
-import type {
-  Product,
-  ProductFilters,
-  Category,
-  ProductStatusFilter,
-  ProductStockFilter
+import {
+  EMPTY_PRODUCT_FILTERS,
+  formatProductMeasurement
 } from '../../types/product'
+
+import type { Product, ProductFilters, Category } from '../../types/product'
 
 import {
   getProducts,
   getProductCategories,
-  getProductImageUrl,
   filterProducts,
   formatPrice,
-  formatStock,
-  setProductStatus,
   deleteProduct,
   getProductError
 } from '../../services/products.service'
@@ -49,100 +41,6 @@ import '../../styles/products.css'
 const ITEMS_PER_PAGE = 20
 
 // ==========================================
-// IMAGEN DEL PRODUCTO
-// ==========================================
-
-function ProductThumbnail ({
-  path,
-  name
-}: {
-  path: string | null
-  name: string | null
-}) {
-  const [image, setImage] = useState<{
-    path: string
-    url: string
-  } | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-
-    if (path) {
-      void getProductImageUrl(path)
-        .then(url => {
-          if (!cancelled && url) {
-            setImage({ path, url })
-          }
-        })
-        .catch(() => {
-          if (!cancelled) {
-            setImage(null)
-          }
-        })
-    }
-
-    return () => {
-      cancelled = true
-    }
-  }, [path])
-
-  const url = image?.path === path ? image?.url : null
-
-  return (
-    <div className='product-table-image'>
-      {url ? (
-        <img
-          src={url}
-          alt={name || 'Producto'}
-          loading='lazy'
-          onError={() => setImage(null)}
-        />
-      ) : (
-        <ImageOff size={22} />
-      )}
-    </div>
-  )
-}
-
-// ==========================================
-// ESTADO DEL STOCK
-// ==========================================
-
-function StockBadge ({ product }: { product: Product }) {
-  if (product.stock === null) {
-    return <span className='badge badge-neutral'>Sin especificar</span>
-  }
-
-  if (product.stock <= 0) {
-    return (
-      <span className='badge badge-danger'>
-        {formatStock(product.stock)}
-        {' · Sin stock'}
-      </span>
-    )
-  }
-
-  if (
-    product.minimum_stock !== null &&
-    product.stock <= product.minimum_stock
-  ) {
-    return (
-      <span className='badge badge-warning'>
-        {formatStock(product.stock)}
-        {' · Stock bajo'}
-      </span>
-    )
-  }
-
-  return (
-    <span className='badge badge-success'>
-      {formatStock(product.stock)}
-      {product.unit ? ` ${product.unit}` : ''}
-    </span>
-  )
-}
-
-// ==========================================
 // LISTADO DE PRODUCTOS
 // ==========================================
 
@@ -150,9 +48,7 @@ export default function Products () {
   const { hasPermission } = useAuth()
 
   const canCreate = hasPermission('products.create')
-
   const canEdit = hasPermission('products.edit')
-
   const canDelete = hasPermission('products.delete')
 
   // ========================================
@@ -165,7 +61,9 @@ export default function Products () {
 
   const [filters, setFilters] = useState<ProductFilters>({
     ...EMPTY_PRODUCT_FILTERS,
-    supplierId: ''
+    supplierId: '',
+    status: 'all',
+    stock: 'all'
   })
 
   const [page, setPage] = useState(1)
@@ -259,57 +157,12 @@ export default function Products () {
   const clearFilters = () => {
     setFilters({
       ...EMPTY_PRODUCT_FILTERS,
-      supplierId: ''
+      supplierId: '',
+      status: 'all',
+      stock: 'all'
     })
 
     setPage(1)
-  }
-
-  // ========================================
-  // ACTIVAR O DESACTIVAR
-  // ========================================
-
-  const handleStatus = async (product: Product) => {
-    if (busyId || !canEdit) return
-
-    const newStatus = !product.is_active
-
-    const action = newStatus ? 'activar' : 'desactivar'
-
-    const confirmed = window.confirm(
-      `¿Querés ${action} "${product.name || 'Producto sin nombre'}"?`
-    )
-
-    if (!confirmed) return
-
-    setBusyId(product.id)
-    setError('')
-    setSuccess('')
-
-    try {
-      await setProductStatus(product.id, newStatus)
-
-      setProducts(previous =>
-        previous.map(item =>
-          item.id === product.id
-            ? {
-                ...item,
-                is_active: newStatus
-              }
-            : item
-        )
-      )
-
-      setSuccess(
-        newStatus
-          ? 'Producto activado correctamente.'
-          : 'Producto desactivado correctamente.'
-      )
-    } catch (statusError) {
-      setError(getProductError(statusError))
-    } finally {
-      setBusyId(null)
-    }
   }
 
   // ========================================
@@ -354,6 +207,56 @@ export default function Products () {
   )
 
   // ========================================
+  // CANTIDAD Y UNIDAD DE MEDIDA
+  // ========================================
+
+  const getProductUnit = (product: Product): string => {
+    return formatProductMeasurement(product.unit_quantity, product.unit)
+  }
+
+  // ========================================
+  // ACCIONES DEL PRODUCTO
+  // ========================================
+
+  const renderActions = (product: Product) => (
+    <div className='product-table-actions'>
+      {/* EDITAR PRODUCTO */}
+
+      {canEdit && (
+        <Link
+          to={`/productos/${product.id}/editar`}
+          className='btn btn-secondary btn-icon'
+          title='Editar producto'
+          aria-label='Editar producto'
+        >
+          <Pencil size={17} />
+        </Link>
+      )}
+
+      {/* ELIMINAR PRODUCTO */}
+
+      {canDelete && (
+        <button
+          type='button'
+          className='btn btn-danger btn-icon'
+          title='Eliminar producto'
+          aria-label='Eliminar producto'
+          disabled={Boolean(busyId)}
+          onClick={() => void handleDelete(product)}
+        >
+          {busyId === product.id ? (
+            <LoaderCircle size={17} className='auth-spinner' />
+          ) : (
+            <Trash2 size={17} />
+          )}
+        </button>
+      )}
+
+      {!canEdit && !canDelete && '—'}
+    </div>
+  )
+
+  // ========================================
   // INTERFAZ
   // ========================================
 
@@ -392,7 +295,9 @@ export default function Products () {
         )}
       </div>
 
-      {/* MENSAJES */}
+      {/* ========================================
+          MENSAJES
+      ======================================== */}
 
       {error && (
         <div className='alert alert-danger' role='alert'>
@@ -410,7 +315,9 @@ export default function Products () {
         </div>
       )}
 
-      {/* RESUMEN */}
+      {/* ========================================
+          RESUMEN
+      ======================================== */}
 
       <div className='products-summary'>
         <div className='card product-summary-card'>
@@ -420,42 +327,17 @@ export default function Products () {
         </div>
 
         <div className='card product-summary-card'>
-          <span>Activos</span>
-
-          <strong>
-            {products.filter(product => product.is_active).length}
-          </strong>
-        </div>
-
-        <div className='card product-summary-card'>
-          <span>Sin stock</span>
-
-          <strong>
-            {
-              products.filter(
-                product =>
-                  product.is_active &&
-                  product.stock !== null &&
-                  product.stock <= 0
-              ).length
-            }
-          </strong>
-        </div>
-
-        <div className='card product-summary-card'>
           <span>Sin precio</span>
 
           <strong>
-            {
-              products.filter(
-                product => product.is_active && product.sale_price === null
-              ).length
-            }
+            {products.filter(product => product.sale_price === null).length}
           </strong>
         </div>
       </div>
 
-      {/* BUSCADOR Y FILTROS */}
+      {/* ========================================
+          BUSCADOR Y FILTROS
+      ======================================== */}
 
       <section className='card products-list-card'>
         <div className='products-list-toolbar'>
@@ -465,21 +347,25 @@ export default function Products () {
             <input
               type='search'
               aria-label='Buscar productos'
-              placeholder='Buscar por nombre, código o marca...'
+              placeholder='Buscar por nombre o código de barras...'
               value={filters.search}
               onChange={event => changeFilter('search', event.target.value)}
             />
           </div>
 
+          {/* MOSTRAR FILTROS */}
+
           <button
             type='button'
             className='btn btn-secondary'
             aria-expanded={showFilters}
-            onClick={() => setShowFilters(!showFilters)}
+            onClick={() => setShowFilters(previous => !previous)}
           >
             <Filter size={18} />
             Filtros
           </button>
+
+          {/* ACTUALIZAR LISTADO */}
 
           <button
             type='button'
@@ -493,7 +379,9 @@ export default function Products () {
           </button>
         </div>
 
-        {/* FILTROS */}
+        {/* ========================================
+            FILTROS
+        ======================================== */}
 
         {showFilters && (
           <div className='products-filters'>
@@ -519,56 +407,6 @@ export default function Products () {
               </select>
             </div>
 
-            {/* ESTADO */}
-
-            <div className='form-group'>
-              <label htmlFor='filter-status'>Estado</label>
-
-              <select
-                id='filter-status'
-                value={filters.status}
-                onChange={event =>
-                  changeFilter(
-                    'status',
-                    event.target.value as ProductStatusFilter
-                  )
-                }
-              >
-                <option value='all'>Todos</option>
-
-                <option value='active'>Activos</option>
-
-                <option value='inactive'>Inactivos</option>
-              </select>
-            </div>
-
-            {/* STOCK */}
-
-            <div className='form-group'>
-              <label htmlFor='filter-stock'>Stock</label>
-
-              <select
-                id='filter-stock'
-                value={filters.stock}
-                onChange={event =>
-                  changeFilter(
-                    'stock',
-                    event.target.value as ProductStockFilter
-                  )
-                }
-              >
-                <option value='all'>Todos</option>
-
-                <option value='available'>Disponible</option>
-
-                <option value='low'>Stock bajo</option>
-
-                <option value='out'>Sin stock</option>
-
-                <option value='unknown'>Sin especificar</option>
-              </select>
-            </div>
-
             {/* LIMPIAR FILTROS */}
 
             <button
@@ -582,7 +420,9 @@ export default function Products () {
           </div>
         )}
 
-        {/* LISTADO */}
+        {/* ========================================
+            LISTADO DE PRODUCTOS
+        ======================================== */}
 
         {loading ? (
           <div className='products-loading'>
@@ -591,8 +431,6 @@ export default function Products () {
             <p>Cargando productos...</p>
           </div>
         ) : filteredProducts.length === 0 ? (
-          /* SIN PRODUCTOS */
-
           <div className='products-empty'>
             <Package size={46} />
 
@@ -626,9 +464,11 @@ export default function Products () {
             )}
           </div>
         ) : (
-          /* TABLA DE PRODUCTOS */
-
           <>
+            {/* =================================
+                TABLA PARA COMPUTADORAS
+            ================================= */}
+
             <div className='products-table-wrapper'>
               <table className='products-table'>
                 <thead>
@@ -639,11 +479,9 @@ export default function Products () {
 
                     <th>Categoría</th>
 
+                    <th>Unidad de medida</th>
+
                     <th>Precio de venta</th>
-
-                    <th>Stock</th>
-
-                    <th>Estado</th>
 
                     <th>Acciones</th>
                   </tr>
@@ -652,21 +490,14 @@ export default function Products () {
                 <tbody>
                   {visibleProducts.map(product => (
                     <tr key={product.id}>
-                      {/* PRODUCTO */}
+                      {/* NOMBRE DEL PRODUCTO */}
 
                       <td>
                         <div className='product-table-info'>
-                          <ProductThumbnail
-                            path={product.image_url}
-                            name={product.name}
-                          />
-
                           <div className='product-table-name'>
                             <strong>
                               {product.name || 'Producto sin nombre'}
                             </strong>
-
-                            {product.brand && <span>{product.brand}</span>}
                           </div>
                         </div>
                       </td>
@@ -684,95 +515,89 @@ export default function Products () {
                           : 'Sin categoría'}
                       </td>
 
+                      {/* CANTIDAD Y UNIDAD DE MEDIDA */}
+
+                      <td>{getProductUnit(product) || '—'}</td>
+
                       {/* PRECIO DE VENTA */}
 
                       <td>
                         <strong>{formatPrice(product.sale_price)}</strong>
                       </td>
 
-                      {/* STOCK */}
-
-                      <td>
-                        <StockBadge product={product} />
-                      </td>
-
-                      {/* ESTADO */}
-
-                      <td>
-                        <span
-                          className={
-                            product.is_active
-                              ? 'badge badge-success'
-                              : 'badge badge-neutral'
-                          }
-                        >
-                          {product.is_active ? 'Activo' : 'Inactivo'}
-                        </span>
-                      </td>
-
                       {/* ACCIONES */}
 
-                      <td>
-                        <div className='product-table-actions'>
-                          {/* EDITAR */}
-
-                          {canEdit && (
-                            <Link
-                              to={`/productos/${product.id}/editar`}
-                              className='btn btn-secondary btn-icon'
-                              title='Editar producto'
-                              aria-label='Editar producto'
-                            >
-                              <Pencil size={17} />
-                            </Link>
-                          )}
-
-                          {/* ACTIVAR O DESACTIVAR */}
-
-                          {canEdit && (
-                            <button
-                              type='button'
-                              className='btn btn-secondary btn-icon'
-                              title={
-                                product.is_active ? 'Desactivar' : 'Activar'
-                              }
-                              aria-label={
-                                product.is_active
-                                  ? 'Desactivar producto'
-                                  : 'Activar producto'
-                              }
-                              disabled={Boolean(busyId)}
-                              onClick={() => void handleStatus(product)}
-                            >
-                              <Power size={17} />
-                            </button>
-                          )}
-
-                          {/* ELIMINAR */}
-
-                          {canDelete && (
-                            <button
-                              type='button'
-                              className='btn btn-danger btn-icon'
-                              title='Eliminar producto'
-                              aria-label='Eliminar producto'
-                              disabled={Boolean(busyId)}
-                              onClick={() => void handleDelete(product)}
-                            >
-                              <Trash2 size={17} />
-                            </button>
-                          )}
-
-                          {!canEdit && !canDelete && '—'}
-                        </div>
-                      </td>
+                      <td>{renderActions(product)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
 
-            {/* PAGINACIÓN */}
+            {/* =================================
+                TARJETAS PARA CELULARES Y TABLETS
+            ================================= */}
+
+            <div className='products-mobile-list'>
+              {visibleProducts.map(product => (
+                <article className='product-mobile-card' key={product.id}>
+                  {/* NOMBRE DEL PRODUCTO */}
+
+                  <div className='product-table-info'>
+                    <div className='product-table-name'>
+                      <strong>{product.name || 'Producto sin nombre'}</strong>
+                    </div>
+                  </div>
+
+                  {/* INFORMACIÓN DEL PRODUCTO */}
+
+                  <dl className='product-mobile-details'>
+                    {/* CÓDIGO DE BARRAS */}
+
+                    <dt>Código de barras</dt>
+
+                    <dd>{product.barcode || '—'}</dd>
+
+                    {/* CATEGORÍA */}
+
+                    <dt>Categoría</dt>
+
+                    <dd>
+                      {product.category_id
+                        ? categoryNames.get(product.category_id) ||
+                          'Sin información'
+                        : 'Sin categoría'}
+                    </dd>
+
+                    {/* CANTIDAD Y UNIDAD DE MEDIDA */}
+
+                    {getProductUnit(product) && (
+                      <>
+                        <dt>Unidad de medida</dt>
+
+                        <dd>{getProductUnit(product)}</dd>
+                      </>
+                    )}
+
+                    {/* PRECIO DE VENTA */}
+
+                    <dt>Precio de venta</dt>
+
+                    <dd>
+                      <strong>{formatPrice(product.sale_price)}</strong>
+                    </dd>
+                  </dl>
+
+                  {/* BOTONES DE ACCIONES */}
+
+                  {renderActions(product)}
+                </article>
+              ))}
+            </div>
+
+            {/* =================================
+                PAGINACIÓN
+            ================================= */}
 
             <div className='products-pagination'>
               <span>

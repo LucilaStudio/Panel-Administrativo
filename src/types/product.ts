@@ -14,7 +14,11 @@ export interface Product {
   sale_price: number | null
   stock: number | null
   minimum_stock: number | null
+
+  // UNIDAD DE MEDIDA
+  unit_quantity: number | null
   unit: string | null
+
   image_url: string | null
   is_active: boolean
   created_at: string
@@ -58,7 +62,11 @@ export interface ProductFormData {
   sale_price: string
   stock: string
   minimum_stock: string
+
+  // UNIDAD DE MEDIDA
+  unit_quantity: string
   unit: string
+
   image_url: string
   notes: string
 }
@@ -75,7 +83,11 @@ export const EMPTY_PRODUCT_FORM: ProductFormData = {
   sale_price: '',
   stock: '',
   minimum_stock: '',
+
+  // UNIDAD DE MEDIDA
+  unit_quantity: '',
   unit: '',
+
   image_url: '',
   notes: ''
 }
@@ -122,3 +134,55 @@ export const PRODUCT_UNITS = [
   'Docena',
   'Otro'
 ] as const
+
+// ==========================================
+// UNIDADES DE MEDIDA EN PLURAL
+// ==========================================
+
+export const PRODUCT_UNIT_PLURALS: Record<string, string> = {
+  Unidad: 'unidades',
+  Paquete: 'paquetes',
+  Caja: 'cajas',
+  Botella: 'botellas',
+  Lata: 'latas',
+  Bolsa: 'bolsas',
+  Kilogramo: 'kilogramos',
+  Gramo: 'gramos',
+  Litro: 'litros',
+  Mililitro: 'mililitros',
+  Docena: 'docenas',
+  Otro: 'otro'
+}
+
+// ==========================================
+// FORMATEAR UNIDAD DE MEDIDA
+// ==========================================
+
+export function formatProductMeasurement (
+  quantity: number | null | undefined,
+  unit: string | null | undefined
+): string {
+  const cleanUnit = unit?.trim() || ''
+
+  const hasQuantity =
+    quantity !== null && quantity !== undefined && Number.isFinite(quantity)
+
+  if (!hasQuantity) {
+    return cleanUnit
+  }
+
+  const formattedQuantity = new Intl.NumberFormat('es-AR', {
+    maximumFractionDigits: 10
+  }).format(quantity)
+
+  if (!cleanUnit) {
+    return formattedQuantity
+  }
+
+  const formattedUnit =
+    quantity === 1
+      ? cleanUnit.toLowerCase()
+      : PRODUCT_UNIT_PLURALS[cleanUnit] || cleanUnit.toLowerCase()
+
+  return `${formattedQuantity} ${formattedUnit}`
+}

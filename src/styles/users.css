@@ -1528,3 +1528,331 @@
     animation: none;
   }
 }
+
+/* ========================================
+   LISTADO DE USUARIOS RESPONSIVE
+======================================== */
+
+.users-page,
+.users-list-card,
+.users-table-container {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* ========================================
+   TABLETS Y PANTALLAS MEDIANAS
+======================================== */
+
+@media (max-width: 1280px) {
+  .users-table-container {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 18px;
+    overflow: visible;
+    box-sizing: border-box;
+  }
+
+  .users-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .users-table thead {
+    display: none;
+  }
+
+  .users-table tbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .users-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    box-sizing: border-box;
+  }
+
+  .users-table tbody tr:hover {
+    background: var(--surface);
+  }
+
+  /* INFORMACIÓN DE CADA USUARIO */
+
+  .users-table tbody td {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 12px 0;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
+  }
+
+  .users-table tbody td::before {
+    content: attr(data-label);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .users-table tbody tr:last-child td {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .users-table tbody td > * {
+    min-width: 0;
+    max-width: 100%;
+    justify-self: end;
+  }
+
+  /* NOMBRE Y CORREO ELECTRÓNICO */
+
+  .users-table tbody td:first-child {
+    display: block;
+    padding: 0 0 16px;
+    text-align: left;
+  }
+
+  .users-table tbody td:first-child::before {
+    display: none;
+  }
+
+  .users-person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .users-person-info {
+    flex: 1;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .users-person-info strong,
+  .users-person-info span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .users-avatar {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+
+  /* ROLES Y ESTADOS */
+
+  .users-role,
+  .users-status,
+  .users-protected {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
+  }
+
+  .users-role svg,
+  .users-protected svg {
+    flex-shrink: 0;
+  }
+
+  /* ÚLTIMO ACCESO */
+
+  .users-table tbody td:nth-child(5) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* BOTONES DE ACCIONES */
+
+  .users-table tbody td:last-child,
+  .users-table tbody tr:last-child td:last-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 0 0;
+    border-bottom: none;
+  }
+
+  .users-table-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    max-width: 100%;
+    margin-left: auto;
+  }
+
+  .users-action-button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+
+  .users-protected {
+    margin-left: auto;
+  }
+}
+
+/* ========================================
+   TABLETS PEQUEÑAS
+======================================== */
+
+@media (max-width: 1000px) {
+  .users-table tbody {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .users-table-container {
+    padding: 16px;
+  }
+
+  .users-table tbody tr {
+    padding: 18px;
+  }
+}
+
+/* ========================================
+   CELULARES
+======================================== */
+
+@media (max-width: 480px) {
+  .users-table-container {
+    padding: 12px;
+  }
+
+  .users-table tbody {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .users-table tbody tr {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .users-table tbody td {
+    gap: 8px;
+    padding: 12px 0;
+    font-size: 12px;
+  }
+
+  .users-table tbody td::before {
+    font-size: 12px;
+  }
+
+  .users-person {
+    gap: 10px;
+  }
+
+  .users-avatar {
+    width: 42px;
+    height: 42px;
+    font-size: 14px;
+  }
+
+  .users-person-info strong {
+    font-size: 14px;
+  }
+
+  .users-person-info span {
+    font-size: 12px;
+  }
+
+  .users-role,
+  .users-status {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+
+  .users-table-actions {
+    gap: 10px;
+  }
+
+  .users-action-button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .users-heading-actions {
+    flex-wrap: wrap;
+  }
+
+  .users-search input,
+  .users-filters select {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+/* ========================================
+   CELULARES MUY PEQUEÑOS
+======================================== */
+
+@media (max-width: 360px) {
+  .users-table-container {
+    padding: 8px;
+  }
+
+  .users-table tbody tr {
+    padding: 12px;
+  }
+
+  .users-table tbody td {
+    gap: 6px;
+  }
+
+  .users-avatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .users-person {
+    gap: 8px;
+  }
+
+  .users-table-actions {
+    gap: 8px;
+  }
+}

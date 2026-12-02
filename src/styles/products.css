@@ -1234,3 +1234,694 @@
     transition: none !important;
   }
 }
+
+/* ==========================================
+   LISTADO RESPONSIVE DE PRODUCTOS
+========================================== */
+
+/* TARJETAS OCULTAS EN COMPUTADORAS */
+
+.products-mobile-list {
+  display: none;
+}
+
+/* CONTENEDORES */
+
+.products-page,
+.products-list-card,
+.products-mobile-list,
+.product-mobile-card {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* TARJETA DEL PRODUCTO */
+
+.product-mobile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+/* NOMBRE E IMAGEN */
+
+.product-mobile-card .product-table-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.product-mobile-card .product-table-image {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+}
+
+.product-mobile-card .product-table-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.product-mobile-card .product-table-name strong {
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.product-mobile-card .product-table-name span {
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* INFORMACIÓN DEL PRODUCTO */
+
+.product-mobile-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.product-mobile-details dt {
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.product-mobile-details dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.product-mobile-details dd strong {
+  color: var(--text-primary);
+  font-size: 17px;
+  font-weight: 700;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.product-mobile-details .badge {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+
+/* BOTONES DE EDITAR, ESTADO Y ELIMINAR */
+
+.product-mobile-card .product-table-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.product-mobile-card .product-table-actions .btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 10px;
+}
+
+.product-mobile-card .product-table-actions svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   COMPUTADORAS PEQUEÑAS Y TABLETS
+========================================== */
+
+@media (max-width: 1280px) {
+  /* OCULTAR TABLA TRADICIONAL */
+
+  .products-table-wrapper {
+    display: none;
+  }
+
+  /* MOSTRAR TARJETAS */
+
+  .products-mobile-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+    padding: 18px;
+  }
+
+  .products-list-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .product-mobile-card {
+    min-width: 0;
+  }
+}
+
+/* ==========================================
+   TABLETS VERTICALES
+========================================== */
+
+@media (max-width: 900px) {
+  .products-mobile-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .product-mobile-card {
+    padding: 16px;
+  }
+
+  .products-list-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .products-search {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .products-list-toolbar > .btn:not(.btn-icon) {
+    flex: 1;
+  }
+}
+
+/* ==========================================
+   CELULARES
+========================================== */
+
+@media (max-width: 480px) {
+  .products-mobile-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .product-mobile-card {
+    gap: 12px;
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .product-mobile-card .product-table-info {
+    gap: 10px;
+  }
+
+  .product-mobile-card .product-table-image {
+    width: 44px;
+    height: 44px;
+  }
+
+  .product-mobile-card .product-table-name strong {
+    font-size: 14px;
+  }
+
+  .product-mobile-details {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 10px;
+    padding: 12px 0;
+  }
+
+  .product-mobile-details dt {
+    font-size: 12px;
+  }
+
+  .product-mobile-details dd {
+    font-size: 12px;
+  }
+
+  .product-mobile-details dd strong {
+    font-size: 16px;
+  }
+
+  .product-mobile-card .product-table-actions {
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .product-mobile-card .product-table-actions .btn-icon {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .products-pagination {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .products-pagination-actions {
+    justify-content: center;
+    max-width: 100%;
+  }
+}
+
+/* ==========================================
+   CELULARES MUY PEQUEÑOS
+========================================== */
+
+@media (max-width: 360px) {
+  .products-mobile-list {
+    padding: 8px;
+    gap: 10px;
+  }
+
+  .product-mobile-card {
+    padding: 12px;
+  }
+
+  .product-mobile-details {
+    gap: 8px;
+  }
+
+  .product-mobile-card .product-table-actions {
+    gap: 6px;
+  }
+}
+
+/* ==========================================
+   MODO OSCURO
+========================================== */
+
+[data-theme='dark'] .product-mobile-card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+[data-theme='dark'] .product-mobile-details {
+  border-color: var(--border);
+}
+
+/* ==========================================
+   LISTADO SIMPLIFICADO DE PRODUCTOS
+========================================== */
+
+/* RESUMEN DE PRODUCTOS */
+
+.products-summary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.product-summary-card {
+  min-width: 0;
+}
+
+/* FILTROS SIMPLIFICADOS */
+
+.products-filters {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px;
+}
+
+.products-filters > .btn {
+  grid-column: auto;
+  min-height: 44px;
+}
+
+/* TABLA DE COMPUTADORAS */
+
+.products-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: auto;
+}
+
+.products-table th,
+.products-table td {
+  padding: 16px 14px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.products-table th:last-child,
+.products-table td:last-child {
+  width: 110px;
+}
+
+/* NOMBRE DEL PRODUCTO */
+
+.product-table-info {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  gap: 0;
+}
+
+.product-table-name {
+  width: 100%;
+  min-width: 0;
+}
+
+.product-table-name strong {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* OCULTAR ESTILOS DE IMÁGENES ANTERIORES */
+
+.products-table .product-table-image,
+.product-mobile-card .product-table-image {
+  display: none;
+}
+
+/* BOTONES DE EDITAR Y ELIMINAR */
+
+.product-table-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.product-table-actions .btn-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+/* ==========================================
+   TARJETAS DE PRODUCTOS
+========================================== */
+
+.product-mobile-card {
+  gap: 12px;
+  padding: 18px;
+  min-width: 0;
+  height: 100%;
+  border-radius: 14px;
+}
+
+.product-mobile-card .product-table-info {
+  gap: 0;
+  min-width: 0;
+}
+
+.product-mobile-card .product-table-name strong {
+  color: var(--text-primary);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* INFORMACIÓN DEL PRODUCTO */
+
+.product-mobile-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.product-mobile-details dt {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.product-mobile-details dd {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.product-mobile-details dd strong {
+  color: var(--primary);
+  font-size: 19px;
+  font-weight: 750;
+}
+
+/* ACCIONES DE LAS TARJETAS */
+
+.product-mobile-card .product-table-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  margin-top: auto;
+}
+
+.product-mobile-card .product-table-actions .btn-icon {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* ==========================================
+   TABLETS
+========================================== */
+
+@media (max-width: 1280px) {
+  .products-table-wrapper {
+    display: none;
+  }
+
+  .products-mobile-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 16px;
+    padding: 18px;
+  }
+}
+
+@media (max-width: 900px) {
+  .products-mobile-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .product-mobile-card {
+    padding: 16px;
+  }
+}
+
+/* ==========================================
+   CELULARES
+========================================== */
+
+@media (max-width: 480px) {
+  .products-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .product-summary-card {
+    padding: 16px 12px;
+  }
+
+  .product-summary-card > span {
+    font-size: 12px;
+  }
+
+  .product-summary-card > strong {
+    font-size: 26px;
+  }
+
+  .products-filters {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .products-filters > .btn {
+    width: 100%;
+  }
+
+  .products-mobile-list {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .product-mobile-card {
+    gap: 12px;
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .product-mobile-card .product-table-name strong {
+    font-size: 16px;
+  }
+
+  .product-mobile-details {
+    gap: 10px;
+    padding: 12px 0;
+  }
+
+  .product-mobile-details dt,
+  .product-mobile-details dd {
+    font-size: 12px;
+  }
+
+  .product-mobile-details dd strong {
+    font-size: 18px;
+  }
+
+  .product-mobile-card .product-table-actions {
+    gap: 10px;
+  }
+}
+
+/* ==========================================
+   CELULARES MUY PEQUEÑOS
+========================================== */
+
+@media (max-width: 360px) {
+  .products-mobile-list {
+    padding: 8px;
+    gap: 10px;
+  }
+
+  .product-mobile-card {
+    padding: 12px;
+  }
+
+  .product-mobile-details {
+    gap: 8px;
+  }
+}
+
+/* ==========================================
+   MODO OSCURO
+========================================== */
+
+[data-theme='dark'] .product-mobile-card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+[data-theme='dark'] .product-mobile-details dd strong {
+  color: #93c5fd;
+}
+
+/* ==========================================
+   VISTA PREVIA DE UNIDAD DE MEDIDA
+========================================== */
+
+.product-measurement-preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  padding: 18px;
+  background: var(--primary-light);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.product-measurement-preview > svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+
+.product-measurement-preview > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.product-measurement-preview span {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.product-measurement-preview strong {
+  color: var(--primary);
+  font-size: 20px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* MODO OSCURO */
+
+[data-theme='dark'] .product-measurement-preview strong,
+[data-theme='dark'] .product-measurement-preview > svg {
+  color: #93c5fd;
+}
+
+/* CELULARES */
+
+@media (max-width: 480px) {
+  .product-measurement-preview {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .product-measurement-preview strong {
+    font-size: 18px;
+  }
+}
